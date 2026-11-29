@@ -4,6 +4,7 @@ import { arenaLayout } from './routes';
 import { combatRecord } from './combat';
 import { chooseCombatMethod, chooseCombatSituation, preferUnusedCombatChoices, varyFinaleWeapon, type CombatChoice } from './combat-selection';
 import { combatSituationKey } from '../domain/situations';
+import { knockoutChain, knockoutMarker } from '../domain/knockout';
 import { initialState, applyEffects, findBindings, clearPhaseMarkers } from './mechanics';
 import { computeAwards } from './awards';
 import { allied, hostilePairs } from './personality';
@@ -108,6 +109,7 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
   const templates=[...input.content.events].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   const cooldownKeys = new Map(templates.map(template => [template.id, cooldownKey(template)]));
   const travelContent = { events: templates.filter(template => template.travel) };
+  const knockoutRecovery = templates.filter(template => template.chain?.id === knockoutChain && template.chain.step === 2);
   let finaleDay: number | null = null;
   for(let phaseIndex=0;state.players.filter(p=>p.alive).length>1;phaseIndex++) {
     const day = phaseIndex === 0 ? 0 : Math.ceil(phaseIndex / 2);
@@ -124,7 +126,8 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
       if (isSponsorGift(template)) sponsorGifts++;
       const sequence=events.length, anchor=Object.values(bindings)[0], before=state; state=result.state;
       if(!result.facts.length && anchor)result.facts.push({type:'survival',actorId:anchor,biome:state.players.find(p=>p.id===anchor)!.biome});
-      const historical = historicalCallback(input, template, bindings, result.facts, state, phase, sequence);
+      const anonymousAttack = template.combat?.anonymousAttacker;
+      const historical = anonymousAttack ? null : historicalCallback(input, template, bindings, result.facts, state, phase, sequence);
       if (historical) result.facts.push(historical);
       const biome=template.arena?.biome ?? state.players.find(p=>p.id===anchor)!.biome;
       const revisit = siteRevisit(template, result.facts, biome, events, input.content);
@@ -139,7 +142,7 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
         variantSituations: template.variantSituations && methodIndices.map(index => template.variantSituations![index]),
         ...(template.combat?.variantMethods && { combat: { ...template.combat, variantMethods: methodIndices.map(index => template.combat!.variantMethods![index]) } }),
       } : template;
-      const rendered=narrative.renderEvent({ ...narrativeInput, template: spokenTemplate });const selection=anchor && usedSpeakers.length < MAX_CONFESSIONALS_PER_ROUND && confessionals.next() < CONFESSIONAL_CHANCE ? narrative.selectConfessional({...narrativeInput,random:confessionals,usedThisPhase:[...usedSpeakers],lastUsed:{...lastConfessional},lastWording:{...lastInterviewWording},usedTexts:[...usedInterviewTexts],usedIdeas:[...usedInterviewIdeas]}) : null;
+      const rendered=narrative.renderEvent({ ...narrativeInput, template: spokenTemplate });const selection=anchor && !anonymousAttack && usedSpeakers.length < MAX_CONFESSIONALS_PER_ROUND && confessionals.next() < CONFESSIONAL_CHANCE ? narrative.selectConfessional({...narrativeInput,random:confessionals,usedThisPhase:[...usedSpeakers],lastUsed:{...lastConfessional},lastWording:{...lastInterviewWording},usedTexts:[...usedInterviewTexts],usedIdeas:[...usedInterviewIdeas]}) : null;
       const variantIndex = rendered.wording === undefined ? undefined : template.variants.indexOf(rendered.wording);
       for (const key of offeredSituations ?? []) {
         combatSituationOpportunities.set(key, (combatSituationOpportunities.get(key) ?? 0) + 1);
@@ -210,6 +213,21 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
         if (stage(selected.template, selected.bindings)) used.add(selected.template.id);
       }
     }
+    // Recovery takes the next assignment, before travel, resupply or another fight.
+    let recovered = false;
+    for (const patient of state.players.filter(p => p.alive && p.markers[knockoutMarker] !== undefined)) {
+      if (assigned.has(patient.id)) continue;
+      const available = state.players.filter(p => p.alive && !assigned.has(p.id)).map(p => p.id);
+      const choices = knockoutRecovery.filter(template => template.phases.includes(phase.kind)).flatMap(template => {
+        const bindings = findBindings(template, state, input.cast, input.content, available, patient.id, mechanics, input.settings.personality !== 'off');
+        return bindings ? [{ value: { template, bindings }, weight: template.weight }] : [];
+      });
+      if (!choices.length) continue;
+      const { template, bindings } = weighted(choices, mechanics);
+      if (stage(template, bindings)) recovered = true;
+    }
+    // Give the recovered player a fresh assignment before the next decisive bout.
+    if (finale && recovered) continue;
     if (!finale) {
       for (const region of state.arena ?? []) {
         const changed = [...events].reverse().find(e => e.facts.some(f => f.type === 'arena' && f.biome === region.biome));
@@ -317,20 +335,22 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
           const largest = travel ? Math.max(...candidates.map(candidate => candidate.value.template.roles.length)) : 1;
           let pool = travel ? candidates.filter(candidate => candidate.value.template.roles.length === largest) : candidates;
           if (narrow) {
-            const decisive = pool.filter(candidate => candidate.value.template.effects.some(effect => effect.kind === 'eliminate'));
-            if (decisive.length) pool = decisive;
+            const decisive = new Set(pool.filter(candidate => candidate.value.template.effects.some(effect => effect.kind === 'eliminate')));
+            // Keep the escape alongside the lethal outcome of authored story fights.
+            if (decisive.size) pool = pool.filter(candidate => decisive.has(candidate) || candidate.value.template.combat?.useAuthoredWeight);
           }
           let selected = weighted(pool, mechanics);
-          if (!travel && input.content.id === 'wild-broadcast' && combatRecord(selected.template, selected.bindings, state, state, input.content)) {
+          const usesAuthoredWeight = selected.template.combat?.useAuthoredWeight;
+          if (!travel && !usesAuthoredWeight && input.content.id === 'wild-broadcast' && combatRecord(selected.template, selected.bindings, state, state, input.content)) {
             selected = chooseCombatMethod(pool, events, mechanics, input.cast.players.length, wordingUses, combatSituationUses, combatSituationOpportunities, finale) ?? selected;
           }
-          if (!travel && !['held-weapon', 'explosive'].includes(selected.template.combat?.method ?? '')) {
+          if (!travel && !usesAuthoredWeight && !['held-weapon', 'explosive'].includes(selected.template.combat?.method ?? '')) {
             const { template, bindings } = selected;
             const preview = combatRecord(template, bindings, state, state, input.content);
             // Prefer a usable held weapon when an armed tribute actually attacks.
             // Quiet inventory, survival and social assignments keep their normal odds.
             if (preview?.armed && mechanics.next() < 0.95) {
-              const weaponAttacks = pool.filter(c => c.value.template.combat && ['held-weapon', 'explosive'].includes(c.value.template.combat.method) &&
+                const weaponAttacks = pool.filter(c => c.value.template.combat && !c.value.template.combat.useAuthoredWeight && ['held-weapon', 'explosive'].includes(c.value.template.combat.method) &&
                 c.value.bindings[c.value.template.combat.attacker] === preview.attackerId);
                 if (weaponAttacks.length) {
                   const attack = input.content.id === 'wild-broadcast'
@@ -340,7 +360,7 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
                 }
             }
           }
-          if (finale && !travel && input.content.id === 'wild-broadcast') {
+          if (finale && !travel && !usesAuthoredWeight && input.content.id === 'wild-broadcast') {
             selected = varyFinaleWeapon(selected, pool, events, mechanics, combatSituationUses, combatSituationOpportunities);
           }
           const { template, bindings } = selected;

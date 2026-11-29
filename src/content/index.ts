@@ -28,13 +28,15 @@ import { withCombatVariety } from './combat-variety';
 import { distinctEncounters } from './distinct-encounters';
 import { unarmedEncounters } from './unarmed-encounters';
 import { environmentalEncounters } from './environmental-encounters';
-import { withCombatPacing } from './pacing';
+import { withCombatPacing, withTransferPacing } from './pacing';
 import { withLootVariety } from './loot-variety';
 import { intimidationScenes } from './intimidation';
 import { arenaGearItems, arenaGearScenes } from './arena-gear';
 import { weaponLootWeights } from './weapon-catalogue';
 import { publicResupplyScenes } from './resupply';
 import { contextualFinales } from './finale-encounters';
+import { rememberSabotage, sabotageMarkers, sabotageScenes } from './sabotage';
+import { knockoutMarkers, knockoutScenes } from './knockout';
 import { biomes, defaultArena } from './defaultArena';
 
 export { biomes } from './defaultArena';
@@ -54,12 +56,13 @@ export const items: ContentPack['items'] = [
   ...weaponItems,
   ...arenaGearItems,
   ...environmentalItems,
-  { id: 'ration', name: 'sealed rations', description: 'Food with an optimistically distant expiry date.', tags: ['supplies'] },
+  { id: 'ration', name: 'rations', description: 'A pack of food for one or two tributes.', tags: ['supplies'] },
+  { id: 'bandage', name: 'bandage', description: 'A single dressing that stops bleeding from one wound.', tags: ['supplies'] },
   { id: 'rope', name: 'rescue rope', description: 'A sturdy length of rope with a questionable knot diagram.', tags: ['supplies', 'tool'] },
-  { id: 'lantern', name: 'oil lantern', description: 'A small pool of light in an enormous arena.', tags: ['tool'] },
-  { id: 'blanket', name: 'emergency blanket', description: 'Warm, reflective, and impossible to fold quietly.', tags: ['supplies'] },
+  { id: 'lantern', name: 'lantern', description: 'A portable light for dark trails and shelters.', tags: ['tool'] },
+  { id: 'blanket', name: 'camp supply', description: 'A blanket for warmth, shade, or a windbreak.', tags: ['supplies'] },
   { id: 'flask', name: 'water flask', description: 'Clean water and a lid that mostly works.', tags: ['supplies'] },
-  { id: 'scrap', name: 'signal mirror', description: 'A polished fragment useful for signaling or self-doubt.', tags: ['tool'] },
+  { id: 'fire-starter', name: 'fire starter', description: 'Lights a small fire for warmth, light, or a smoke signal.', tags: ['tool'] },
 ];
 
 const openingTexts = [
@@ -68,7 +71,7 @@ const openingTexts = [
   ['opening-light', '{actor.name} rescues {item} from a toppled supply crate.', 'lantern'],
   ['opening-warmth', '{actor.name} grabs {item}, already planning for the first cold night.', 'blanket'],
   ['opening-water', '{actor.name} secures {item} while louder contestants argue about strategy.', 'flask'],
-  ['opening-reflection', '{actor.name} pockets {item}. The broadcast has acquired a lookout.', 'scrap'],
+  ['opening-reflection', '{actor.name} spots the {item} on the supply rack and pockets it before the crowd reaches the tools.', 'fire-starter'],
 ];
 const opening: EventTemplate[] = openingTexts.map(([id, text, definitionId]) => event(id, 'opening', text.replace('opening scramble', 'fight for the central supplies'), [{ kind: 'createItem', role: 'actor', definitionId }], { phases: ['opening'] }));
 // Shared exits keep the opening crowded without making every encounter lethal.
@@ -102,7 +105,7 @@ const sponsorships = ['ration', 'flask', 'blanket'].map((definitionId, i) => eve
 for (const gift of sponsorships) gift.weight = 0.5 / 6;
 const extraSponsorGifts: EventTemplate[] = [];
 const sponsorWeapons = new Map(weaponLootWeights(0.5, 0.01));
-for (const definitionId of ['rope', 'lantern', 'scrap', ...sponsorWeapons.keys()]) {
+for (const definitionId of ['rope', 'lantern', 'fire-starter', ...sponsorWeapons.keys()]) {
   const weapon = sponsorWeapons.has(definitionId);
   extraSponsorGifts.push(event(`sponsor-gift-${definitionId}`, 'survival', [
     'A sponsor parachute settles beside {actor.name} in {biome}. Inside the padded parcel is {item}.',
@@ -177,7 +180,7 @@ const everyday: Record<BiomeId, string[]> = {
   ],
 };
 const supply = ['ration', 'flask', 'rope', 'flask', 'blanket', 'ration'];
-const tool = ['lantern', 'rope', 'blanket', 'scrap', 'lantern', 'scrap'];
+const tool = ['lantern', 'rope', 'blanket', 'fire-starter', 'lantern', 'fire-starter'];
 const survival: EventTemplate[] = biomes.flatMap((b, biomeIndex) => everyday[b.id].map((text, i) => {
   const effects: Effect[][] = [[], [{ kind: 'move', role: 'actor', biome: 'adjacent' }], [{ kind: 'createItem', role: 'actor', definitionId: supply[biomeIndex] }], [{ kind: 'createItem', role: 'actor', definitionId: tool[biomeIndex] }], [{ kind: 'acquireItem', role: 'actor' }], [{ kind: 'dropItem', role: 'actor' }]];
   return event(`${b.id}-life-${i + 1}`, 'survival', text, effects[i], { conditions: [biomeCondition(b.id), ...(i === 4 ? [{ kind: 'groundItem', role: 'actor' } as Condition] : i === 5 ? [holds('actor')] : [])], weight: i === 1 ? 1.5 : 1 });
@@ -224,19 +227,41 @@ const social: EventTemplate[] = [
   event('omen-detour', 'social', '{actor.name} follows the decoded warning and takes a detour into {biome}.', [{ kind: 'move', role: 'actor', biome: 'adjacent' }, { kind: 'setMarker', role: 'actor', marker: 'omen', value: 3 }], { conditions: [{ kind: 'marker', role: 'actor', marker: 'omen', exists: true, value: 2 }], chain: { id: 'warning-sign', step: 3 }, weight: 4 }),
   event('shared-map', 'social', '{actor.name} draws a route through {biome} in the dirt for {target.name}, marking an exposed crossing and a sheltered way around it. {target.name} memorizes the turns before they wipe the map away.', [relation('target', 'actor', 20, 0, 'assistance')], { roles: pair }),
   event('mutual-watch', 'social', '{actor.name} and {target.name} agree to keep watch for each other.', [relation('actor', 'target', 45, 0, 'alliance'), relation('target', 'actor', 45)], { roles: pair, conditions: [{ kind: 'relationship', from: 'actor', to: 'target', minTrust: 0 }, { kind: 'relationship', from: 'target', to: 'actor', minTrust: 0 }] }),
-  event('broken-watch', 'social', '{actor.name} leaves an agreed watch in {biome} without waking {target.name}. Footsteps on the approach finally wake {target.object}; {target.name} hides beneath the shelter floor until they pass, then discovers the lookout is empty.', [relation('target', 'actor', -80, 60, 'betrayal')], { roles: pair, conditions: [{ kind: 'relationship', from: 'target', to: 'actor', minTrust: 40 }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 40 }], weight: 1.5 }),
-  event('gift-supplies', 'social', '{actor.name} gives {item} to {target.name} without asking for a promise.', [{ kind: 'transferItem', from: 'actor', to: 'target', fact: 'transfer' }, relation('target', 'actor', 25, 0, 'assistance')], { roles: pair, conditions: [holds('actor')] }),
+  rememberSabotage(event('broken-watch', 'social', '{actor.name} leaves an agreed watch in {biome} without waking {target.name}. Footsteps on the approach finally wake {target.object}; {target.name} hides beneath the shelter floor until they pass, then discovers the lookout is empty.', [relation('target', 'actor', -80, 60, 'betrayal')], { roles: pair, conditions: [{ kind: 'relationship', from: 'target', to: 'actor', minTrust: 40 }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 40 }], weight: 1.5 }), 'target', 'actor'),
+  event('gift-supplies', 'social', '{actor.name} gives {target.name} a spare pack of {item} after seeing that their ally has run out of food.', [
+    { kind: 'transferItem', from: 'actor', to: 'target', definitionId: 'ration', fact: 'transfer' }, relation('target', 'actor', 25, 0, 'assistance'),
+  ], { roles: pair, conditions: [
+    { kind: 'item', role: 'actor', definitionId: 'ration', minCount: 2 },
+    { kind: 'item', role: 'target', definitionId: 'ration', exists: false },
+    { kind: 'relationship', from: 'actor', to: 'target', minTrust: 40 },
+    { kind: 'relationship', from: 'target', to: 'actor', minTrust: 40 },
+  ] }),
   event('bad-directions', 'social', '{actor.name} tells {target.name} that a supply shelter lies just beyond a trail bend in {biome}. The path ends at an empty concrete footing. When {target.name} doubles back, {actor.name} is laughing beside the signpost.', [relation('target', 'actor', -20, 25)], { roles: pair }),
   event('quiet-apology', 'social', '{actor.name} apologizes to {target.name}, who listens without promising forgiveness.', [relation('target', 'actor', 15, -25)], { roles: pair, conditions: [{ kind: 'relationship', from: 'target', to: 'actor', minGrudge: 20 }] }),
   event('nemesis-staredown', 'social', '{actor.name} recognizes {target.name} at a trail shelter in {biome} and plants a foot across the entrance. Neither trusts the other enough to close the distance. After a long silence, {target.name} backs away from the doorway, leaving the grudge unsettled.', [relation('actor', 'target', -5, 5)], { roles: pair, conditions: [{ kind: 'nemesis', from: 'actor', to: 'target' }], weight: 2 }),
-  event('ration-bargain', 'social', '{actor.name} trades {item} to {target.name} for an agreement to leave this meeting peacefully.', [{ kind: 'transferItem', from: 'actor', to: 'target', definitionId: 'ration', fact: 'transfer' }, relation('actor', 'target', 15), relation('target', 'actor', 15)], { roles: pair, conditions: [holds('actor', 'ration')] }),
+  event('ration-bargain', 'social', '{target.name} blocks the trail with a weapon drawn in {biome}. Unarmed, {actor.name} offers {item} for safe passage, and {target.name} steps aside.', [
+    { kind: 'transferItem', from: 'actor', to: 'target', definitionId: 'ration', fact: 'transfer' }, relation('actor', 'target', 15), relation('target', 'actor', 15),
+  ], { roles: pair, conditions: [
+    holds('actor', 'ration'),
+    { kind: 'item', role: 'actor', tag: 'weapon', exists: false },
+    { kind: 'item', role: 'target', tag: 'weapon' },
+    { kind: 'item', role: 'target', definitionId: 'ration', exists: false },
+    { kind: 'relationship', from: 'target', to: 'actor', maxTrust: 0 },
+  ] }),
   event('sneaky-distraction', 'social', '{actor.name} claims that a painted trail marker in {biome} must be touched before the next horn. {target.name} checks the marker, finds no instruction, and returns to see {actor.name} smirking. The invented rule costs {actor.name} some trust.', [relation('target', 'actor', -15, 15)], { roles: [{ id: 'actor', traits: ['sneaky'] }, { id: 'target' }] }),
   event('loyal-reassurance', 'social', '{actor.name} makes a sincere promise of support to {target.name}.', [relation('target', 'actor', 20, -10, 'assistance')], { roles: [{ id: 'actor', traits: ['loyal'] }, { id: 'target' }] }),
   event('dramatic-speech', 'social', '{actor.name} delivers a speech to an audience of one: {target.name}. It is surprisingly persuasive.', [relation('target', 'actor', 15)], { roles: [{ id: 'actor', traits: ['dramatic'] }, { id: 'target' }] }),
   event('cautious-boundaries', 'social', '{actor.name} and {target.name} agree on separate resting spots and clearer boundaries.', [relation('actor', 'target', 10, -10), relation('target', 'actor', 10, -10)], { roles: [{ id: 'actor', traits: ['cautious'] }, { id: 'target' }] }),
   event('reckless-dare', 'social', '{actor.name} proposes crawling through a cracked drainage pipe in {biome} to bypass an exposed path. {target.name} pushes a branch inside; part of the roof immediately caves in. They take the longer route, and {target.name} stops asking {actor.name} for shortcuts.', [relation('target', 'actor', -10, 10)], { roles: [{ id: 'actor', traits: ['reckless'] }, { id: 'target' }] }),
   event('resourceful-repair', 'social', '{actor.name} fixes a strap for {target.name}. Small repairs make useful allies.', [relation('target', 'actor', 25, 0, 'assistance')], { roles: [{ id: 'actor', traits: ['resourceful'] }, { id: 'target' }] }),
-  event('item-confiscation', 'social', '{actor.name} takes {item} from {target.name} in a dispute over the camp rules.', [{ kind: 'transferItem', from: 'target', to: 'actor', fact: 'theft' }], { roles: pair, conditions: [holds('target')] }),
+  event('item-confiscation', 'social', "{actor.name} accuses {target.name} of taking more than an agreed share of food and snatches {item}. Seeing that {actor.name} is armed, {target.name} lets the pack go.", [
+    { kind: 'transferItem', from: 'target', to: 'actor', definitionId: 'ration', fact: 'theft' },
+  ], { roles: pair, conditions: [
+    holds('target', 'ration'),
+    { kind: 'item', role: 'actor', tag: 'weapon' },
+    { kind: 'item', role: 'target', tag: 'weapon', exists: false },
+    { kind: 'relationship', from: 'actor', to: 'target', minGrudge: 30 },
+  ] }),
 ];
 
 const conflictLines: Record<BiomeId, [string, string]> = {
@@ -339,7 +364,7 @@ const confessionals: ConfessionalTemplate[] = reactions.map(([trait, triggers, v
 ].forEach(([trigger, text], i) => confessionals.push({ id: `interview-open-${i + 1}`, traits: [], tones: [...allTones], triggers: [trigger as FactType], speaker: trigger === 'elimination' ? 'eliminated' : 'any', variants: [text], cooldown: 8 }));
 
 const baseContentPack: ContentPack = ContentPackSchema.parse({
-  id: 'wild-broadcast', version: '1.48.0', title: 'The Wild Broadcast', ...defaultArena, items, loreCallbacks: pastSeasonCallbacks,
+  id: 'wild-broadcast', version: '1.54.0', title: 'The Wild Broadcast', ...defaultArena, items, loreCallbacks: pastSeasonCallbacks,
   markers: [
     { id: 'podium-resupply-collected', type: 'boolean', lifetime: 'season', description: 'This tribute collected supplies from the Center Podium delivery.' },
     { id: 'stolen-from', type: 'player', lifetime: 'season', description: 'The living player who stole from this participant.' },
@@ -347,7 +372,7 @@ const baseContentPack: ContentPack = ContentPackSchema.parse({
     { id: 'debt-to', type: 'player', lifetime: 'season', description: 'The player who offered shelter.' },
     { id: 'debt-repaid', type: 'boolean', lifetime: 'season', description: 'The shelter favor was repaid.' },
     { id: 'omen', type: 'number', lifetime: 'season', description: 'Progress decoding the trail warning, from one to three.' },
-    ...woundMarkers, ...personalityMarkers, ...environmentalMarkers,
+    ...woundMarkers, ...personalityMarkers, ...environmentalMarkers, ...sabotageMarkers, ...knockoutMarkers,
   ],
   events: [...[...opening, ...openingEscapes, ...survival, ...survivalCloseCalls, ...sponsorships, ...social, ...crossings, ...conflict, ...injuryEncounters, ...contextualEncounters, ...hazard, ...finale, ...arenaScenes, ...multikillScenes, ...personalityScenes, ...nightScenes, ...weaponScenes, ...weaponTrapScenes, ...weaponExchangeScenes].map(withSceneVariety), ...weaponFinaleScenes, ...weaponInjuryScenes, ...extraSponsorGifts, ...resupply, ...groupCooperation, ...supplyUseScenes, ...siteAccidentScenes, ...kneeFollowups, ...environmentalScenes, ...arenaGearScenes, ...travelScenes, ...expandedTraitScenes, ...partyTravelScenes, ...openingPartyScenes, ...quirkScenes, ...intimidationScenes].map(withSupplyBalance).map(withDeathSite).map(withShortTravel).map(withHotspotVariety).map(withQuirkBehaviors).map(withCombatPacing).map(withCombatMethods).map(withCombatVariety).map(withLootSource).flatMap(withLootVariety).filter(scene => !/^(forest|swamp|mountains|desert|tundra|ruins)-life-6$/.test(scene.id)), confessionals: [...confessionals.map(withConfessionalVariety), ...eventInterviews, ...expandedTraitInterviews, ...quirkInterviews, ...relationshipInterviews].map(interview => ({ ...interview, triggers: interview.triggers.filter(trigger => trigger !== 'curse') })).filter(interview => interview.triggers.length > 0),
 });
@@ -357,13 +382,13 @@ const allyFinale = event('final-ally-qualification', 'finale', '{actor.name} and
   variantSituations: ['finale-ally-qualification'],
   conditions: [{ kind: 'survivors', min: 2, max: 2 }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 40 }, { kind: 'relationship', from: 'target', to: 'actor', minTrust: 40 }],
 });
-const broadcastEvents = [...baseContentPack.events, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...contextualFinales, allyFinale];
+const broadcastEvents = [...baseContentPack.events, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...sabotageScenes, ...knockoutScenes, ...contextualFinales, allyFinale].map(withTransferPacing);
 export const defaultContentPack: ContentPack = ContentPackSchema.parse({ ...baseContentPack, events: broadcastEvents, confessionals: [...groundInterviewTopics(baseContentPack.confessionals, broadcastEvents), ...momentInterviews(broadcastEvents)] });
 
 /** Small integration/authoring pack. Production uses defaultContentPack. */
 export const starterContentPack: ContentPack = ContentPackSchema.parse({
   ...defaultContentPack, id: 'wild-broadcast-starter',
-  events: [...opening, ...biomes.map(b => survival.find(e => e.id === `${b.id}-life-1`)!), ...social.slice(9, 13), conflict[0], ...finale.slice(0, 2)].map(withSceneVariety).map(withSupplyBalance).map(withDeathSite).map(withShortTravel).map(withQuirkBehaviors),
+  events: [...opening, ...biomes.map(b => survival.find(e => e.id === `${b.id}-life-1`)!), ...social.slice(9, 13), conflict[0], ...finale.slice(0, 2)].map(withSceneVariety).map(withSupplyBalance).map(withDeathSite).map(withShortTravel).map(withQuirkBehaviors).map(withTransferPacing),
   confessionals: defaultContentPack.confessionals.filter(interview => !interview.eventIds),
 });
 
