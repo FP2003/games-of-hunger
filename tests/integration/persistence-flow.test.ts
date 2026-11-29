@@ -43,7 +43,7 @@ describe('real engine, original content, and persistence integration', () => {
       const renamed = structuredClone(cast); renamed.players[0].name = 'Renamed returning friend';
       const lore = selectLoreContext(history, renamed, defaultContentPack);
       expect(lore.facts.length).toBeGreaterThan(0);
-      const second = run('lore-integration-two', renamed, lore);
+      const second = run('lore-integration-return', renamed, lore);
       const callbacks = second.events.flatMap(e => e.facts.filter(f => f.type === 'lore'));
       expect(callbacks.length).toBeGreaterThan(0);
       callbacks.forEach(f => {
