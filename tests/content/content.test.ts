@@ -20,12 +20,17 @@ describe('release content inventory and references', () => {
     expect(ContentPackSchema.safeParse(defaultContentPack).success).toBe(true);
     const inventory = contentInventory();
     expect(inventory.events).toBeGreaterThanOrEqual(120);
-    expect(inventory.categories).toEqual({ opening: 75, survival: 896, social: 73, conflict: 352, curse: 0, hazard: 35, finale: 109, announcement: 30 });
+    expect(inventory.categories).toEqual({ opening: 78, survival: 918, social: 89, conflict: 360, curse: 0, hazard: 35, finale: 109, announcement: 30 });
     expect(Object.values(inventory.biomes).every(n => n >= 8)).toBe(true);
     expect(inventory.confessionals).toBeGreaterThanOrEqual(40);
     expect(inventory.curses).toBe(0);
-    expect(inventory.chains).toHaveLength(6);
-    for (const id of inventory.chains) expect(defaultContentPack.events.filter(e => e.chain?.id === id).map(e => e.chain!.step)).toEqual(id.startsWith('wound-') ? [1, 2, 2] : [1, 2, 3]);
+    expect(inventory.chains).toHaveLength(8);
+    for (const id of inventory.chains) {
+      const expectedSteps = id === 'surviving-sabotage' ? [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3]
+        : id === 'knockout' ? [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2]
+        : id.startsWith('wound-') ? [1, 2, 2] : [1, 2, 3];
+      expect(defaultContentPack.events.filter(e => e.chain?.id === id).map(e => e.chain!.step)).toEqual(expectedSteps);
+    }
     // Finales and alternate cache/sponsor contents deliberately share prose.
     // Check independently authored scenarios rather than cloned loot rolls.
     const nonFinale = defaultContentPack.events.filter(e => e.category !== 'finale' && !e.cooldownGroup && e.lootSource !== 'sponsor');
@@ -35,6 +40,12 @@ describe('release content inventory and references', () => {
     expect(starterContentPack.events).toHaveLength(28);
     expect(ContentPackSchema.safeParse(starterContentPack).success).toBe(true);
     expect(ContentPackSchema.safeParse(customPackExample).success).toBe(true);
+  });
+  it('ships plain supply labels and keeps mirror wording out of the default scenes', () => {
+    const labels = new Map(defaultContentPack.items.map(item => [item.id, item.name]));
+    expect(['blanket', 'ration', 'fire-starter', 'lantern'].map(id => labels.get(id))).toEqual(['camp supply', 'rations', 'fire starter', 'lantern']);
+    expect(labels.has('scrap')).toBe(false);
+    expect(defaultContentPack.events.flatMap(event => event.variants).some(text => /signal mirror|oil lantern/i.test(text))).toBe(false);
   });
   it('has a connected reciprocal biome graph', () => {
     const seen = new Set<string>(['forest']);
@@ -67,6 +78,43 @@ describe('release content inventory and references', () => {
 });
 
 describe('all shipped templates are mechanically reachable', () => {
+  it('shares a cooldown across held-item transfers, including combat and story follow-ups', () => {
+    const transfers = defaultContentPack.events.filter(template => template.effects.some(effect => effect.kind === 'transferItem'));
+    expect(transfers.map(template => template.id)).toEqual(expect.arrayContaining([
+      'gift-supplies', 'weapon-knife-disarmed', 'encounter-supply-toll', 'sabotage-revenge-supplies',
+    ]));
+    for (const template of transfers) {
+      expect(template.cooldownGroup, template.id).toBe('held-item-transfer');
+      if (template.combat) expect(template.combat.useAuthoredWeight, template.id).toBe(true);
+    }
+  });
+
+  it('gives one spare ration to a local ally who has none, while keeping the giver armed', () => {
+    const template = defaultContentPack.events.find(event => event.id === 'gift-supplies')!;
+    const { before, cast, content } = context(template);
+    const bind = () => findBindings(template, before, cast, content, ['a', 'b'], 'a', random);
+    const [ration] = before.items;
+    const spare = { ...ration, id: 'spare-ration' };
+    const knife = { ...ration, id: 'a-knife', definitionId: 'knife', name: 'hunting knife' };
+    before.items.push(knife, spare);
+    expect(bind()).toBeNull();
+    before.relationships.push({ from: 'a', to: 'b', trust: 40, grudge: 0 });
+    expect(bind()).toBeNull();
+    before.relationships.push({ from: 'b', to: 'a', trust: 40, grudge: 0 });
+    spare.destroyed = true;
+    expect(bind()).toBeNull();
+    spare.destroyed = false;
+    before.items.push({ ...ration, id: 'received-ration', ownerId: 'b' });
+    expect(bind()).toBeNull();
+    before.items.pop();
+
+    const bindings = bind();
+    expect(bindings).toEqual({ actor: 'a', target: 'b' });
+    const result = applyEffects(before, template.effects, bindings!, content, random)!;
+    expect(result.facts).toContainEqual({ type: 'transfer', actorId: 'a', targetId: 'b', itemId: ration.id, itemDefinitionId: 'ration' });
+    expect(result.state.items).toEqual([{ ...ration, ownerId: 'b' }, knife, spare]);
+  });
+
   it('binds and commits every event in a constructed valid scenario', () => {
     for (const template of defaultContentPack.events) {
       const input = context(template);
@@ -82,10 +130,12 @@ describe('all shipped templates are mechanically reachable', () => {
         if (template.arena.stage === 'close') input.before.players.forEach(p => { p.biome = 'ruins'; });
       }
       const binding = input.bindings;
-      const addItem = (owner: string | null, definitionId = 'ration') => {
-        if (input.before.items.some(i => i.ownerId === owner && i.definitionId === definitionId)) return;
+      const addItem = (owner: string | null, definitionId = 'ration', minimum = 1) => {
         const definition = defaultContentPack.items.find(i => i.id === definitionId)!;
-        input.before.items.push({ id: `fixture-${input.before.items.length}`, definitionId, name: definition.name, ownerId: owner, biome: input.before.players[0].biome, destroyed: false });
+        const existing = input.before.items.filter(i => i.ownerId === owner && i.definitionId === definitionId).length;
+        for (let count = existing; count < minimum; count++) {
+          input.before.items.push({ id: `fixture-${input.before.items.length}`, definitionId, name: definition.name, ownerId: owner, biome: input.before.players[0].biome, destroyed: false });
+        }
       };
       for (const role of template.roles) if (role.itemDefinitionId) addItem(binding[role.id], role.itemDefinitionId);
       for (const condition of template.conditions) {
@@ -93,7 +143,7 @@ describe('all shipped templates are mechanically reachable', () => {
         if (condition.kind === 'biome') input.before.players.find(p => p.id === binding[condition.role])!.biome = condition.biomes[0];
         if (condition.kind === 'item' && condition.exists !== false) {
           const definitionId = condition.definitionId ?? defaultContentPack.items.find(item => condition.tag && item.tags.includes(condition.tag))?.id;
-          addItem(binding[condition.role], definitionId);
+          addItem(binding[condition.role], definitionId, condition.minCount);
         }
         if (condition.kind === 'groundItem') addItem(null, condition.definitionId);
         if (condition.kind === 'relationship') input.before.relationships.push({ from: binding[condition.from], to: binding[condition.to], trust: condition.minTrust ?? Math.min(0, condition.maxTrust ?? 0), grudge: condition.minGrudge ?? 0 });
