@@ -143,9 +143,10 @@ export const ContentPackSchema = z.object({ id, version: label, title: label, bi
   const itemIds = new Set(pack.items.map(i => i.id)); const markers = new Map(pack.markers.map(m => [m.id, m]));
   pack.events.forEach((event, i) => {
     if (event.travel) {
-      const movement = event.effects[0];
-      const movers = movement?.kind === 'move' ? [movement.role] : movement?.kind === 'moveGroup' ? movement.roles : [];
-      if (event.category !== 'survival' || event.scope !== 'local' || event.effects.length !== 1 || canonicalStringify([...movers].sort()) !== canonicalStringify(event.roles.map(role => role.id).sort()) || event.phases.some(phase => phase === 'opening' || phase === 'finale')) issue(['events', i, 'travel'], 'Travel policy scenes must move all participants in one ordinary local survival assignment.');
+      const movers = event.effects.flatMap(effect => effect.kind === 'move' ? [effect.role] : effect.kind === 'moveGroup' ? effect.roles : []);
+      const movesAllParticipants = canonicalStringify([...movers].sort()) === canonicalStringify(event.roles.map(role => role.id).sort());
+      const recovery = event.chain?.step === 2 && movesAllParticipants;
+      if (!recovery && (event.category !== 'survival' || event.scope !== 'local' || event.effects.length !== 1 || !movesAllParticipants || event.phases.some(phase => phase === 'opening' || phase === 'finale'))) issue(['events', i, 'travel'], 'Travel policy scenes must move all participants in one ordinary local survival assignment.');
     }
     const announcement = event.category === 'announcement';
     if (announcement ? event.roles.length !== 0 || !event.arena || event.effects.some(e => e.kind !== 'biomeStatus') : event.roles.length === 0 || event.effects.some(e => e.kind === 'biomeStatus')) issue(['events', i], 'Only arena announcements have no participants and may change biome status.');

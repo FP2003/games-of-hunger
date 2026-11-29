@@ -26,8 +26,8 @@ function recover(outcome: Outcome, variants: string[], rescueVariants: string[])
   const patient: Condition = { kind: 'marker', role: 'actor', marker: knockoutMarker, exists: true, value: outcomes[outcome] };
   const base: EventTemplate = {
     id: `knockout-${outcome}-recovery`, category: 'survival', scope: 'local', phases: ['day', 'night', 'finale'], tones: ['dramatic', 'mixed'],
-    roles: [{ id: 'actor' }], weight: 3, cooldown: 0, variants, conditions: [patient],
-    effects: [{ kind: 'removeMarker', role: 'actor', marker: knockoutMarker }], chain: { id: knockoutChain, step: 2 },
+    roles: [{ id: 'actor' }], weight: 3, cooldown: 0, variants, conditions: [patient], travel: 'roam',
+    effects: [{ kind: 'removeMarker', role: 'actor', marker: knockoutMarker }, { kind: 'move', role: 'actor', biome: 'adjacent' }], chain: { id: knockoutChain, step: 2 },
   };
   return [base, {
     ...base, id: `knockout-${outcome}-rescue`, category: 'social', roles: [{ id: 'actor' }, { id: 'target' }],
@@ -36,7 +36,7 @@ function recover(outcome: Outcome, variants: string[], rescueVariants: string[])
       { kind: 'relationship', from: 'actor', to: 'target', minTrust: 0 },
       { kind: 'relationship', from: 'target', to: 'actor', minTrust: 0 },
     ],
-    effects: [...base.effects,
+    effects: [...base.effects, { kind: 'move', role: 'target', biome: 'adjacent' },
       { kind: 'relationship', from: 'actor', to: 'target', trust: 30, grudge: -10, fact: 'assistance' },
       { kind: 'relationship', from: 'target', to: 'actor', trust: 10, grudge: 0 },
     ],
