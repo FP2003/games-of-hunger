@@ -30,7 +30,7 @@ export const TRAIT_DESCRIPTIONS: Record<Trait, string> = {
   kleptomaniac: 'Favors opportunistic theft even when already equipped. Petty theft costs trust; Loyal still protects mutual allies.',
   curious: 'Investigates unfamiliar caches and mechanisms. Can find supplies, waste a turn or suffer a survivable wound.',
   'compulsive-eater': 'Can eat carried rations instead of taking another useful action. The food is consumed without granting healing or protection.',
-  'afraid-of-dark': 'At night without a held oil lantern, favors waiting or company over ordinary solo travel. Required departures and evacuations still happen.',
+  'afraid-of-dark': 'At night without a lantern, favors waiting or company over ordinary solo travel. Required departures and evacuations still happen.',
 };
 export const PHASE_KINDS = ['opening', 'day', 'night', 'finale'] as const;
 export const FACT_TYPES = ['move', 'acquire', 'transfer', 'theft', 'drop', 'destroy', 'consume', 'assistance', 'alliance', 'betrayal', 'revenge', 'elimination', 'curse', 'chain', 'nemesis', 'survival', 'lore', 'arena', 'grudge', 'site-revisit'] as const;
@@ -89,7 +89,7 @@ export const ConditionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('biomeStatus'), role, statuses: z.array(BiomeStatusSchema).min(1) }).strict(),
   z.object({ kind: z.literal('biome'), role, biomes: z.array(BiomeIdSchema).min(1) }).strict(),
   z.object({ kind: z.literal('trait'), role, trait: TraitSchema }).strict(),
-  z.object({ kind: z.literal('item'), role, definitionId: id.optional(), tag: id.optional(), exists: z.boolean().optional() }).strict(),
+  z.object({ kind: z.literal('item'), role, definitionId: id.optional(), tag: id.optional(), exists: z.boolean().optional(), minCount: z.number().int().positive().optional() }).strict(),
   z.object({ kind: z.literal('relationship'), from: role, to: role, minTrust: z.number().min(-100).max(100).optional(), maxTrust: z.number().min(-100).max(100).optional(), minGrudge: z.number().min(0).max(100).optional() }).strict(),
   z.object({ kind: z.literal('marker'), role, marker: id, exists: z.boolean(), value: z.union([z.boolean(), z.number(), z.string()]).optional() }).strict(),
   z.object({ kind: z.literal('survivors'), min: z.number().int().min(2), max: z.number().int().min(2).optional() }).strict(),
@@ -120,7 +120,7 @@ export const EventTemplateSchema = z.object({
   travel: z.enum(['roam', 'warning', 'weather']).optional(),
   lootSource: z.enum(['sponsor', 'supply-pack', 'bloodbath', 'resupply']).optional(),
   cooldownGroup: id.optional(),
-  combat: z.object({ attacker: role, method: CombatMethodSchema, weaponDefinitionId: id.optional(), variantMethods: z.array(CombatMethodSchema).optional() }).strict().optional(),
+  combat: z.object({ attacker: role, method: CombatMethodSchema, weaponDefinitionId: id.optional(), variantMethods: z.array(CombatMethodSchema).optional(), useAuthoredWeight: z.literal(true).optional(), anonymousAttacker: z.literal(true).optional() }).strict().optional(),
   behaviors: z.array(z.object({ role, kind: z.enum(['forage', 'scout', 'conceal', 'safe-travel', 'guarded-opening', 'wait', 'company', 'theft', 'eat', 'risky-inspection']) }).strict()).optional(),
 }).strict();
 export const ConfessionalTemplateSchema = z.object({ id, traits: z.array(TraitSchema), tones: z.array(ToneSchema).min(1), triggers: z.array(FactTypeSchema).min(1), speaker: z.enum(['actor', 'target', 'any', 'eliminated']), idea: id.optional(), speakerRole: id.optional(), relationshipBasis: z.enum(['before', 'after']).optional(), variants: z.array(z.string().min(1).max(1000)).min(1), cooldown: z.number().int().nonnegative(), eventIds: z.array(id).min(1).optional(), relationship: z.object({ minTrust: z.number().int().min(-100).max(100).optional(), maxTrust: z.number().int().min(-100).max(100).optional(), minGrudge: z.number().int().min(0).max(100).optional(), maxGrudge: z.number().int().min(0).max(100).optional() }).strict().optional() }).strict();
@@ -179,6 +179,7 @@ export const ContentPackSchema = z.object({ id, version: label, title: label, bi
     if (event.variantSituations && event.variantSituations.length !== event.variants.length) issue(['events', i, 'variantSituations'], 'Situation labels must match the wording variants.');
     if (!event.combat) return;
     if (!event.roles.some(r => r.id === event.combat!.attacker)) issue(['events', i, 'combat'], 'Combat attacker must reference a declared role.');
+    if (event.combat.anonymousAttacker && event.variants.some(text => text.includes(`{${event.combat!.attacker}.`))) issue(['events', i, 'variants'], 'Anonymous attack wording must conceal the attacker.');
     if (event.combat.variantMethods && (event.combat.variantMethods.length !== event.variants.length || event.combat.variantMethods.some(m => ['held-weapon', 'seized-weapon', 'explosive'].includes(m)))) issue(['events', i, 'combat'], 'Variant methods must cover every wording and cannot change inventory weapon use.');
     if (event.combat.method === 'held-weapon' || event.combat.method === 'explosive') {
       if (!pack.items.some(item => item.id === event.combat!.weaponDefinitionId && item.tags.includes('weapon')) || !event.conditions.some(c => c.kind === 'item' && c.role === event.combat!.attacker && c.definitionId === event.combat!.weaponDefinitionId && c.exists !== false)) issue(['events', i, 'combat'], 'Inventory weapon attacks require a matching attacker item condition.');

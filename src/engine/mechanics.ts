@@ -4,6 +4,7 @@ import { BIOME_TRANSITIONS } from '../domain';
 import { allied, loyaltyAllows } from './personality';
 import { createRandom } from './random';
 import { getNemesis, RIVAL_GRUDGE } from '../domain/rivalries';
+import { knockoutMarker } from '../domain/knockout';
 import { applyCampaignGrudges } from '../domain/campaignGrudges';
 export { getNemesis } from '../domain/rivalries';
 
@@ -179,7 +180,6 @@ export function applyEffects(before: GameState, effects: readonly Effect[], bind
 }
 
 function conditionsPass(conditions: Condition[], bindings: Record<string,string>, state: GameState, cast: CastDefinition, content: ContentPack, partial: boolean): boolean {
-  const held = (id: string, def?: string, tag?: string) => state.items.some(i => i.ownerId === id && !i.destroyed && (!def || i.definitionId === def) && (!tag || content.items.find(d => d.id === i.definitionId)?.tags.includes(tag)));
   return conditions.every(c => {
     const refs = 'role' in c ? [c.role] : 'from' in c ? [c.from,c.to] : [];
     if (partial && refs.some(r => !bindings[r])) return true;
@@ -188,7 +188,16 @@ function conditionsPass(conditions: Condition[], bindings: Record<string,string>
       case 'biome': return !!p && c.biomes.includes(p.biome);
       case 'biomeStatus': return !!p && c.statuses.includes(biomeStatus(state, p.biome));
       case 'trait': return (cast.players.find(p => p.id === bindings[c.role])?.traits.includes(c.trait) ?? false) && !(c.trait === 'agile' && p?.markers['sprained-ankle'] === true);
-      case 'item': return held(bindings[c.role],c.definitionId,c.tag) === (c.exists ?? true);
+      case 'item': {
+        const minimum = c.minCount ?? 1;
+        let count = 0;
+        const enough = state.items.some(item => {
+          if (item.ownerId !== bindings[c.role] || item.destroyed || (c.definitionId && item.definitionId !== c.definitionId)) return false;
+          if (c.tag && !content.items.find(definition => definition.id === item.definitionId)?.tags.includes(c.tag)) return false;
+          return ++count >= minimum;
+        });
+        return enough === (c.exists ?? true);
+      }
       case 'relationship': { const r = state.relationships.find(r => r.from === bindings[c.from] && r.to === bindings[c.to]) ?? { trust:0,grudge:0 }; return (c.minTrust === undefined || r.trust >= c.minTrust) && (c.maxTrust === undefined || r.trust <= c.maxTrust) && (c.minGrudge === undefined || r.grudge >= c.minGrudge); }
       case 'marker': { if (!p) return false; const exists = c.marker in p.markers; if (exists !== c.exists) return false; if (c.value === undefined || !exists) return true; const def = content.markers.find(m => m.id === c.marker); if (def?.type === 'player' && typeof c.value === 'string' && !bindings[c.value] && partial) return true; return p.markers[c.marker] === (def?.type === 'player' ? bindings[String(c.value)] ?? c.value : c.value); }
       case 'survivors': { const n = state.players.filter(p => p.alive).length; return n >= c.min && (c.max === undefined || n <= c.max); }
@@ -210,6 +219,7 @@ export function findBindings(template: EventTemplate, state: GameState, cast: Ca
     for (const id of index === 0 ? [anchor] : ordered) {
       const p = state.players.find(p => p.id === id), definition = cast.players.find(p => p.id === id);
       if (!p?.alive || Object.values(bindings).includes(id) || role.traits?.some(t => !definition?.traits.includes(t)) || (role.itemDefinitionId && !state.items.some(i => i.ownerId === id && !i.destroyed && i.definitionId === role.itemDefinitionId))) continue;
+      if (p.markers[knockoutMarker] !== undefined && !template.effects.some(effect => effect.kind === 'removeMarker' && effect.marker === knockoutMarker && effect.role === role.id)) continue;
       if (role.traits?.includes('agile') && p.markers['sprained-ankle'] === true) continue;
       if (template.scope === 'local' && index && p.biome !== state.players.find(p => p.id === anchor)?.biome) continue;
       if (firstEffect?.kind === 'move' && firstEffect.role === role.id && firstEffect.biome !== 'adjacent' &&
