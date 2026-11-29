@@ -38,9 +38,9 @@ export const intimidationScenes: EventTemplate[] = [
   ], { conditions: [at('ruins', 'mountains', 'swamp')], weight: 0.36,
     effects: [hostility, { kind: 'move', role: 'target', biome: 'adjacent', avoidDanger: true }] }),
   standoff('mirror-surrender', [
-    '{actor.name} spots a repeated signal in {biome} and calls out that anyone answering it will be treated as an enemy. {target.name} sets the mirror down and backs away without a fight.',
-  ], { phases: ['day'], conditions: [holds('target', 'scrap')], weight: 0.30,
-    effects: [hostility, { kind: 'dropItem', role: 'target', definitionId: 'scrap' }] }),
+    '{actor.name} sees {target.name} preparing a fire in {biome} and threatens to throw the gear into the clearing. {target.name} sets the fire starter down and backs away without a fight.',
+  ], { phases: ['day'], conditions: [holds('target', 'fire-starter')], weight: 0.30,
+    effects: [hostility, { kind: 'dropItem', role: 'target', definitionId: 'fire-starter' }] }),
   standoff('rations-abandoned', [
     '{actor.name} announces from cover in {biome} that the resting place is off limits. {target.name} abandons a packet of rations at the sound of the threat and crosses into the next region unhurt.',
   ], { conditions: [holds('target', 'ration')], weight: 0.28,
