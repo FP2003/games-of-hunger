@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultContentPack } from '../../src/content';
 import { supplyUseScenes } from '../../src/content/supply-use';
+import { woundSites } from '../../src/content/encounters';
 import { DEFAULT_SETTINGS, RunRecordSchema, type GameState, type RunInput } from '../../src/domain';
 import { applyEffects, createRandom, findBindings, generateRun, initialState } from '../../src/engine';
 import { narrativeAdapter } from '../../src/narrative';
@@ -12,7 +13,7 @@ const bind = (id: string, state: GameState) => findBindings(input.content.events
 
 describe('use supplies instead of accumulating repeated pickups', () => {
   it('provides seven complete variants for every new use scene', () => {
-    expect(supplyUseScenes).toHaveLength(7);
+    expect(supplyUseScenes).toHaveLength(15);
     for (const scene of supplyUseScenes) {
       expect(scene.variants, scene.id).toHaveLength(7);
       expect(new Set(scene.variants).size, scene.id).toBe(7);
@@ -56,6 +57,35 @@ describe('use supplies instead of accumulating repeated pickups', () => {
     }
     expect(supplyUseScenes.find(scene => scene.id === 'supplies-blanket-night')!.phases).toEqual(['night']);
     expect(bind('supplies-blanket-shade', equip('blanket'))).toBeNull();
+  });
+
+  it.each(woundSites)('uses one bandage on a bleeding %s and still allows improvised care', site => {
+    const marker = `bleeding-${site}`;
+    const other = site === 'shoulder' ? 'bleeding-knee' : 'bleeding-shoulder';
+    for (const helping of [false, true]) {
+      const id = `supplies-bandage-${site}${helping ? '-help' : ''}`;
+      const scene = supplyUseScenes.find(template => template.id === id)!;
+      const patientId = helping ? 'b' : 'a';
+      const state = equip('bandage');
+      const patient = state.players.find(player => player.id === patientId)!;
+      expect(bind(id, state)).toBeNull();
+      patient.markers = { [marker]: true, [other]: true };
+      if (helping) {
+        patient.biome = 'forest';
+        expect(bind(id, state)).toBeNull();
+        patient.biome = 'ruins';
+      }
+      const bindings = bind(id, state)!;
+      expect(bindings).toEqual(helping ? { actor: 'a', target: 'b' } : { actor: 'a' });
+      const result = applyEffects(state, scene.effects, bindings, input.content, random())!;
+      expect(result.facts.filter(fact => fact.type === 'consume')).toEqual([
+        { type: 'consume', actorId: 'a', itemId: state.items[0].id, itemDefinitionId: 'bandage' },
+      ]);
+      expect(result.state.players.find(player => player.id === patientId)?.markers).toEqual({ [other]: true });
+      expect(bind(`supplies-bandage-${other.slice('bleeding-'.length)}${helping ? '-help' : ''}`, result.state)).toBeNull();
+      expect(bind(`wound-${other.slice('bleeding-'.length)}-${helping ? 'assistance' : 'bandage'}`, result.state)).not.toBeNull();
+      if (helping) expect(result.facts).toContainEqual({ type: 'assistance', actorId: 'a', targetId: 'b' });
+    }
   });
 
   it('blocks duplicate retained staple pickups and allows replacement after consumption', () => {
