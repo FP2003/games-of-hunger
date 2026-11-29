@@ -107,7 +107,7 @@ export function chooseCombatMethod(pool: WeightedChoice[], history: EventRecord[
   for (const candidate of pool) {
     const { template } = candidate.value;
     const combat = template.combat;
-    if (!combat) continue;
+    if (!combat || combat.useAuthoredWeight) continue;
     const unique = new Map<string, Method>();
     combat.variantMethods?.forEach((method, index) => {
       const key = combatSituationKey(template, index);
@@ -167,7 +167,7 @@ export function varyFinaleWeapon(
   const outcome = outcomeBand(selected.template);
   const alternatives = pool.filter(({ value }) => {
     const attack = value.template.combat;
-    return attack && value.bindings[attack.attacker] === attacker && outcomeBand(value.template) === outcome;
+    return attack && !attack.useAuthoredWeight && value.bindings[attack.attacker] === attacker && outcomeBand(value.template) === outcome;
   });
   const freshWeapons = repeated ? alternatives.filter(({ value }) => {
     const attack = value.template.combat!;
