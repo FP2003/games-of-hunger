@@ -95,7 +95,7 @@ const thefts = [
   'At a narrow frame in {biome}, {target.name} briefly sets {item} down to free a caught sleeve. {actor.name} grabs it, and {target.name} sees the theft as the sleeve comes loose.',
   '{actor.name} pretends to point out a problem with a marker in {biome}. When {target.name} leans closer, {actor.name} takes {item}; a glance back reveals the trick and its author.',
   'A loose panel momentarily separates {actor.name} from {target.name} in {biome}. {actor.name} takes {item} through the gap below, but {target.name} looks around its edge before the theft is hidden.',
-  '{actor.name} offers to steady {item} while {target.name} crosses a low rail in {biome}, then keeps the weapon. From the far side, {target.name} has no doubt who stole it.',
+  'The rail shifts under {target.name} in {biome}. {target.name} drops the {item} to grab a post. {actor.name} scoops it up and runs. {target.name} sees who took it.',
 ];
 const weaponStorage: Record<string, readonly string[]> = {
   bow: ['a shelf with a hook for a bow', 'a bench for stringing bows', 'a long padded tube', 'the back of an archery target', 'a wooden bow rack', 'a quiver stand', 'a canvas bow case', 'a rack for bow sights', 'a raised archery platform'],

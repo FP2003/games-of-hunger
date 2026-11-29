@@ -1,6 +1,17 @@
 import type { EventTemplate } from '../domain';
 import { lootWeaponIdSet } from './weapon-catalogue';
 
+export function withTransferPacing(template: EventTemplate): EventTemplate {
+  if (!template.effects.some(effect => effect.kind === 'transferItem')) return template;
+  return {
+    ...template,
+    weight: template.weight * 0.15,
+    cooldownGroup: 'held-item-transfer',
+    // Combat method selection would otherwise draw disarms at its own rate.
+    ...(template.combat && { combat: { ...template.combat, useAuthoredWeight: true } }),
+  };
+}
+
 /** Default-pack pacing, kept separate from custom authors' selection weights. */
 export function withCombatPacing(template: EventTemplate): EventTemplate {
   const kills = template.effects.filter(effect => effect.kind === 'eliminate');

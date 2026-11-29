@@ -50,8 +50,8 @@ const wording: Record<string, [string, string]> = {
     '{target.name} wakes to approaching footsteps in {biome} after {actor.name} walks away from an agreed watch without warning. Hiding beneath the shelter floor until the steps fade, {target.name} emerges to discover the empty lookout.',
   ],
   'gift-supplies': [
-    '{actor.name} hands {item} to {target.name}, asking for no promise in return.',
-    'Without demanding any promise, {actor.name} gives {target.name} {item}.',
+    '{actor.name} sees that their ally {target.name} is out of food and hands over a spare pack of {item}.',
+    '{target.name} tells their ally {actor.name} that the food has run out. {actor.name} gives {target.name} a spare pack of {item}.',
   ],
   'bad-directions': [
     '{actor.name} directs {target.name} toward a supposed supply shelter beyond a trail bend in {biome}. Only an empty concrete footing waits there; returning, {target.name} finds {actor.name} laughing by the signpost.',
@@ -66,8 +66,8 @@ const wording: Record<string, [string, string]> = {
     '{actor.name} sees {target.name} at a shelter on the trail in {biome} and blocks its entrance with a foot. Distrust holds them apart until, after a lengthy silence, {target.name} retreats with nothing settled.',
   ],
   'ration-bargain': [
-    'In exchange for a peaceful end to the meeting, {actor.name} hands {item} to {target.name}.',
-    '{target.name} receives {item} from {actor.name} as the price of agreeing to part peacefully.',
+    '{target.name} draws a weapon at a narrow trail in {biome}. With no weapon to answer the threat, {actor.name} offers {item}, and {target.name} lets {actor.object} pass.',
+    'Facing an armed {target.name} at a barrier in {biome}, {actor.name} sets down {item} as the price of getting through safely. {target.name} takes the food and clears the way.',
   ],
   'sneaky-distraction': [
     '{actor.name} invents a rule requiring {target.name} to touch a painted trail marker in {biome} before the next horn. The marker has no such instruction. {target.name} returns to {actor.name}\'s smirk with less trust than before.',
@@ -94,8 +94,8 @@ const wording: Record<string, [string, string]> = {
     '{actor.name} repairs a strap for {target.name}, finding that a little mending can build a useful friendship.',
   ],
   'item-confiscation': [
-    'During an argument about camp rules, {actor.name} takes {target.name}\'s {item}.',
-    'A dispute over the camp rules ends with {actor.name} taking {item} from {target.name}.',
+    '{actor.name} accuses {target.name} of taking more than an agreed share of food and snatches {item}. Seeing the weapon {actor.name} carries, {target.name} backs away.',
+    'At a camp in {biome}, {actor.name} says {target.name} took too much food and grabs {item} from the bench. Unarmed, {target.name} lets the pack go rather than fight over it.',
   ],
   'forest-rescue': [
     'Rotten boards give way as {target.name} steps onto a tree platform. Braced against the trunk, {actor.name} grabs {target.possessive} wrist and holds on until {target.name} climbs back onto solid wood.',
@@ -146,8 +146,8 @@ const wording: Record<string, [string, string]> = {
     '{actor.name} shares {actor.possessive} {item} with a shivering {target.name} under a supply shelter in {biome}. They stay back to back, each watching an approach through the night.',
   ],
   'mirror-warning': [
-    'Movement behind {target.name} on a supply trail in {biome} prompts {actor.name} to flash {actor.possessive} {item} twice. Taking the warning, {target.name} ducks into cover before the distant hunter gets to the trail.',
-    '{actor.name} gives two flashes with {actor.possessive} {item} after spotting movement behind {target.name} on a supply trail in {biome}. {target.name} sees the signal and hides before the distant hunter reaches the path.',
+    '{actor.name} sees someone following {target.name} in {biome} and uses {actor.possessive} {item} to light a small fire at the next rest stop. When {target.name} sees the smoke and approaches, {actor.name} warns {target.object} and points out a place to hide.',
+    'In {biome}, {actor.name} uses {actor.possessive} {item} to light a small fire by a trail shelter. {target.name} notices the fire and stops. {actor.name} waves {target.object} into cover and points out who was following from a distance.',
   ],
   'love-hate-devotion': [
     'While {target.name} rests in {biome}, {actor.name} insists on standing watch, saying nobody else here merits that much trust.',
