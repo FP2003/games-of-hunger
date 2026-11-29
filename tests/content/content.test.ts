@@ -20,14 +20,14 @@ describe('release content inventory and references', () => {
     expect(ContentPackSchema.safeParse(defaultContentPack).success).toBe(true);
     const inventory = contentInventory();
     expect(inventory.events).toBeGreaterThanOrEqual(120);
-    expect(inventory.categories).toEqual({ opening: 78, survival: 918, social: 89, conflict: 360, curse: 0, hazard: 35, finale: 109, announcement: 30 });
+    expect(inventory.categories).toEqual({ opening: 78, survival: 927, social: 98, conflict: 360, curse: 0, hazard: 35, finale: 109, announcement: 30 });
     expect(Object.values(inventory.biomes).every(n => n >= 8)).toBe(true);
     expect(inventory.confessionals).toBeGreaterThanOrEqual(40);
     expect(inventory.curses).toBe(0);
     expect(inventory.chains).toHaveLength(8);
     for (const id of inventory.chains) {
       const expectedSteps = id === 'surviving-sabotage' ? [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3]
-        : id === 'knockout' ? [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2]
+        : id === 'knockout' ? [1, 1, 1, 1, 1, 1, ...Array(24).fill(2)]
         : id.startsWith('wound-') ? [1, 2, 2] : [1, 2, 3];
       expect(defaultContentPack.events.filter(e => e.chain?.id === id).map(e => e.chain!.step)).toEqual(expectedSteps);
     }

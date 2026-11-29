@@ -42,7 +42,7 @@ function recover(outcome: Outcome, variants: string[], rescueVariants: string[])
     ],
   };
   const travelling = [base, rescue].flatMap(template => (['roam', 'warning', 'weather'] as const).map(travel => ({
-    ...template, id: `${template.id}-${travel}`, phases: ['day', 'night'] as EventTemplate['phases'], travel,
+    ...template, id: `${template.id}-${travel}`, cooldownGroup: template.id, phases: ['day', 'night'] as EventTemplate['phases'], travel,
     effects: [...template.effects, ...template.roles.map(role => ({ kind: 'move' as const, role: role.id, biome: 'adjacent' as const }))],
   })));
   return [base, rescue, ...travelling];
