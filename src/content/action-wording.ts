@@ -250,16 +250,16 @@ export const actionWording: Record<string, Ten> = {
 for (const arriving of [false, true]) {
   const approach = arriving ? '{actor.name} follows the delivery beacon back to the Center Podium' : '{actor.name} opens the crate on the Center Podium';
   actionWording[`podium-resupply${arriving ? '-arrival' : ''}`] = [
-    `A drone brings another crate to the Center Podium. ${approach} and collects sealed rations, leaving a water flask and an emergency blanket on the ground for another tribute.`,
-    `The new crate holds food, drinking water and blankets. ${approach}, takes sealed rations, and places a water flask and an emergency blanket beside it for the next arrival.`,
-    `A cargo drone completes its delivery at the center. ${approach} and takes sealed rations, setting a water flask and an emergency blanket on the ground for whoever follows.`,
-    `Food, water and blankets arrive beneath a delivery drone. ${approach}, packs sealed rations, and leaves a water flask and an emergency blanket outside the crate for someone else.`,
-    `The podium beacon signals a fresh supply crate. ${approach} and retrieves sealed rations, putting a water flask and an emergency blanket on the ground for another visitor.`,
-    `A fresh shipment rests where the cargo drone lowered it. ${approach}, claims sealed rations, and lays a water flask and an emergency blanket beside the crate for the next tribute.`,
-    `A cargo drone lowers a fresh supply crate onto the podium. ${approach}, claims sealed rations, and leaves a water flask and an emergency blanket on the ground for whoever comes next.`,
-    `The delivery beacon marks a new shipment of food, water and blankets. ${approach} and takes sealed rations from the shipment, setting a water flask and an emergency blanket out for another tribute.`,
-    `Fresh supplies arrive at the central ground by cargo drone. ${approach} and packs sealed rations for the road, placing a water flask and an emergency blanket beside the crate for the next visitor.`,
-    `A drone deposits food, water and blankets at the central supply ground. ${approach}, takes sealed rations, and sets a water flask and an emergency blanket down where another tribute can collect them.`,
+    `A drone brings another crate to the Center Podium. ${approach} and collects rations, leaving a water flask and a blanket on the ground for another tribute.`,
+    `The new crate holds food, drinking water and blankets. ${approach}, takes rations, and places a water flask and a blanket beside it for the next arrival.`,
+    `A cargo drone completes its delivery at the center. ${approach} and takes rations, setting a water flask and a blanket on the ground for whoever follows.`,
+    `Food, water and blankets arrive beneath a delivery drone. ${approach}, packs rations, and leaves a water flask and a blanket outside the crate for someone else.`,
+    `The podium beacon signals a fresh supply crate. ${approach} and retrieves rations, putting a water flask and a blanket on the ground for another visitor.`,
+    `A fresh shipment rests where the cargo drone lowered it. ${approach}, claims rations, and lays a water flask and a blanket beside the crate for the next tribute.`,
+    `A cargo drone lowers a fresh supply crate onto the podium. ${approach}, claims rations, and leaves a water flask and a blanket on the ground for whoever comes next.`,
+    `The delivery beacon marks a new shipment of food, water and blankets. ${approach} and takes rations from the shipment, setting a water flask and a blanket out for another tribute.`,
+    `Fresh supplies arrive at the central ground by cargo drone. ${approach} and packs rations for the road, placing a water flask and a blanket beside the crate for the next visitor.`,
+    `A drone deposits food, water and blankets at the central supply ground. ${approach}, takes rations, and sets a water flask and a blanket down where another tribute can collect them.`,
   ];
 }
 

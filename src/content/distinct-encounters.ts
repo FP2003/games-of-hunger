@@ -100,9 +100,9 @@ export const distinctEncounters: EventTemplate[] = [
   improvisedInjury('discarded-tool-handle', '{actor.name} grabs a broken tool handle when {target.name} interrupts the bandaging of an earlier wound in {biome}. The fight leaves {target.name} with a bleeding cut on the knee. Once alone, {actor.name} finishes dressing the shoulder until it stops bleeding.', 'knee', [
     { kind: 'marker', role: 'actor', marker: 'bleeding-shoulder', exists: true },
   ], [{ kind: 'removeMarker', role: 'actor', marker: 'bleeding-shoulder' }]),
-  improvisedInjury('mirror-at-the-crossing', '{target.name} holds up a signal mirror and spots {actor.name} approaching in its reflection. A scuffle breaks out. A shard of loose tile opens a bleeding cut on {target.name}’s side, and the mirror stays behind as {target.name} crosses into the next region.', 'side', [
-    at('ruins', 'desert', 'mountains'), holds('target', 'scrap'),
-  ], [{ kind: 'dropItem', role: 'target', definitionId: 'scrap' }, { kind: 'move', role: 'target', biome: 'adjacent' }], { phases: ['day'] }),
+  improvisedInjury('mirror-at-the-crossing', '{target.name} puts down a fire starter beside a crossing and hears {actor.name} approach. A scuffle breaks out. A shard of loose tile opens a bleeding cut on {target.name}’s side, and the fire starter stays behind as {target.name} crosses into the next region.', 'side', [
+    at('ruins', 'desert', 'mountains'), holds('target', 'fire-starter'),
+  ], [{ kind: 'dropItem', role: 'target', definitionId: 'fire-starter' }, { kind: 'move', role: 'target', biome: 'adjacent' }], { phases: ['day'] }),
   improvisedInjury('shattered-lamp-guard', '{actor.name} swings a bent lamp guard in {biome}. It breaks {target.name}’s lantern and opens a cut on the shoulder. {target.name} escapes with the shoulder still bleeding and the light gone.', 'shoulder', [
     at('ruins', 'forest', 'swamp'), holds('target', 'lantern'),
   ], [{ kind: 'destroyItem', role: 'target', definitionId: 'lantern' }], { phases: ['night'] }),
