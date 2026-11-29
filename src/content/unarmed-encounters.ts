@@ -80,9 +80,9 @@ export const unarmedEncounters: EventTemplate[] = [
   ], { roles: [{ id: 'actor' }, { id: 'target' }, { id: 'lookout' }],
     conditions: [{ kind: 'relationship', from: 'target', to: 'lookout', minTrust: 25 }], weight: 0.22,
   }),
-  encounter('discarded-signal-mirror', '{actor.name} mistakes a flash in {biome} for a signal from another contestant. It comes from the mirror {target.name} is holding. The confrontation turns fatal for {target.name}, and {actor.name} leaves the mirror behind.', [
-    { kind: 'dropItem', role: 'target', definitionId: 'scrap' }, kill,
-  ], { phases: ['day', 'finale'], conditions: [held('target', 'scrap')], weight: 0.26 }),
+  encounter('discarded-signal-mirror', '{actor.name} follows smoke to a rest stop in {biome} and finds {target.name} tending a small fire. The confrontation turns fatal for {target.name}, and {actor.name} leaves the fire starter beside the fire.', [
+    { kind: 'dropItem', role: 'target', definitionId: 'fire-starter' }, kill,
+  ], { phases: ['day', 'finale'], conditions: [held('target', 'fire-starter')], weight: 0.26 }),
 
   injury('knee-slide', '{actor.name} tackles {target.name} on a sloping path in {biome}. {target.name} breaks free, but the slide opens a cut on the knee. {target.name} escapes with the wound still bleeding.', 'knee', [], [at('forest', 'desert', 'mountains')], { weight: 0.19 }),
   injury('bramble-break', '{actor.name} grabs {target.name} at the edge of a thicket in {biome}. {target.name} tears free through the brambles and escapes, leaving with a bleeding shoulder wound.', 'shoulder', [], [at('forest', 'swamp', 'mountains')]),

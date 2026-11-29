@@ -1,5 +1,6 @@
 import type { Condition, ConfessionalTemplate, Effect, EventTemplate, Trait } from '../domain';
 import { woundSites } from './encounters';
+import { rememberSabotage } from './sabotage';
 
 function scene(id: string, trait: Trait, variants: string[], effects: Effect[] = [], options: Partial<EventTemplate> = {}): EventTemplate {
   return { id: `trait-${id}`, category: 'survival', phases: ['day', 'night'], tones: ['dramatic', 'absurd', 'mixed'], scope: 'local', roles: [{ id: 'actor', traits: [trait] }], conditions: [], effects, variants, weight: 3.5, cooldown: 4, ...options };
@@ -88,7 +89,7 @@ export const expandedTraitScenes: EventTemplate[] = [
     '{actor.name} stumbles beside a narrow fissure in {biome}. {item} falls in, beyond an arm’s reach.',
     'A loose foothold in {biome} sends {item} over a retaining wall. {actor.name} finds no safe route to retrieve it.',
   ], [{ kind: 'dropItem', role: 'actor' }], { conditions: [{ kind: 'item', role: 'actor' }] }),
-  scene('gullible-shortcut', 'gullible', [
+  rememberSabotage(scene('gullible-shortcut', 'gullible', [
     '{target.name} offers a supposed shortcut through {biome} in exchange for {actor.name}\'s {item}. {actor.name} pays, then finds the route blocked by a fence while {target.name} keeps the item.',
     'In {biome}, {actor.name} hands {item} to {target.name} for directions to a shortcut. The path ends at a solid fence; {target.name} has already left with the payment.',
     '{actor.name} believes {target.name}\'s claim about a quick route in {biome} and pays with {item}. A fence blocks the promised passage, and the item stays with {target.name}.',
@@ -96,9 +97,9 @@ export const expandedTraitScenes: EventTemplate[] = [
     'A promise of an easy shortcut in {biome} persuades {actor.name} to give {item} to {target.name}. The route is fenced shut, leaving {actor.name} in the same region without the item.',
     '{actor.name} trades {item} to {target.name} for a route through {biome}. The supposed shortcut ends at a fence; the payment is not returned.',
     '{target.name} claims to know a clear shortcut in {biome}. {actor.name} hands over {item}, only to find a fence across the route while {target.name} walks away with it.',
-  ], [{ kind: 'transferItem', from: 'actor', to: 'target', fact: 'transfer' }, { kind: 'relationship', from: 'actor', to: 'target', trust: -25, grudge: 30, fact: 'betrayal' }], {
-    category: 'social', roles: [{ id: 'actor', traits: ['gullible'] }, { id: 'target' }], conditions: [{ kind: 'item', role: 'actor' }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 0 }],
-  }),
+  ], [{ kind: 'transferItem', from: 'actor', to: 'target', definitionId: 'ration', fact: 'transfer' }, { kind: 'relationship', from: 'actor', to: 'target', trust: -25, grudge: 30, fact: 'betrayal' }], {
+    category: 'social', roles: [{ id: 'actor', traits: ['gullible'] }, { id: 'target' }], conditions: [{ kind: 'item', role: 'actor', definitionId: 'ration' }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 0 }],
+  }), 'actor', 'target'),
 ];
 
 const interviewLines: Record<string, { trait: Trait; triggers: ConfessionalTemplate['triggers']; speaker: ConfessionalTemplate['speaker']; variants: string[] }> = {
