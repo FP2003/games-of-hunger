@@ -13,12 +13,12 @@ const unlit: Condition[] = [{ kind: 'item', role: 'actor', definitionId: 'lanter
 
 export const quirkScenes: EventTemplate[] = [
   scene('early-riser-cache', 'early-riser', [
-    '{actor.name} uses the daylight in {biome} to check a roadside supply box and finds sealed rations.',
+    '{actor.name} uses the daylight in {biome} to check a roadside supply box and finds rations.',
     'With enough light to see the latch in {biome}, {actor.name} opens a supply box and takes a ration pack.',
-    '{actor.name} searches beneath a supply sign in {biome} during the day and retrieves sealed rations.',
+    '{actor.name} searches beneath a supply sign in {biome} during the day and retrieves rations.',
     'Daylight reveals a food box beside the path in {biome}. {actor.name} checks inside and pockets the rations.',
     '{actor.name} spends the daylight search in {biome} checking delivery lockers. One still holds a ration pack.',
-    'A careful daytime search of the supply stop in {biome} gives {actor.name} sealed rations.',
+    'A careful daytime search of the supply stop in {biome} gives {actor.name} rations.',
     '{actor.name} checks the sunlit side of a supply shelter in {biome} and finds a food parcel tucked behind its sign.',
   ], food, { phases: ['day'], behaviors: [behavior('forage')] }),
   scene('early-riser-route', 'early-riser', [
@@ -59,18 +59,18 @@ export const quirkScenes: EventTemplate[] = [
   ], route, { category: 'opening', phases: ['opening'], behaviors: [behavior('guarded-opening'), behavior('safe-travel')] }),
   scene('on-guard-supplies', 'on-guard', [
     '{actor.name} checks both approaches to a central food box before taking a sealed ration pack.',
-    'With one eye on the opening fight, {actor.name} reaches into a supply box and secures sealed rations.',
+    'With one eye on the opening fight, {actor.name} reaches into a supply box and secures rations.',
     '{actor.name} waits for the crowd to turn toward the weapon rack, then takes rations from the central food box.',
     'Keeping the supply crate between the crowd and the path, {actor.name} retrieves a ration pack.',
-    '{actor.name} watches the nearest contestants while lifting sealed rations from a central crate.',
+    '{actor.name} watches the nearest contestants while lifting rations from a central crate.',
     'A guarded approach to the central supplies gives {actor.name} a ration pack without joining the fight.',
-    '{actor.name} checks the space behind the central food rack and claims a pack of sealed rations.',
+    '{actor.name} checks the space behind the central food rack and claims a pack of rations.',
   ], food, { category: 'opening', phases: ['opening'], behaviors: [behavior('guarded-opening')] }),
   scene('forest-wise-cache', 'forest-wise', [
-    '{actor.name} follows old supply blazes through the forest and finds sealed rations in a trail box.',
-    'A faded trail symbol in the forest leads {actor.name} to a food cache containing sealed rations.',
+    '{actor.name} follows old supply blazes through the forest and finds rations in a trail box.',
+    'A faded trail symbol in the forest leads {actor.name} to a food cache containing rations.',
     '{actor.name} recognizes a supply mark on a forest post and retrieves a ration pack from the box below it.',
-    'Checking where the forest service paths meet, {actor.name} discovers sealed rations in a low locker.',
+    'Checking where the forest service paths meet, {actor.name} discovers rations in a low locker.',
     '{actor.name} reads the forest trail marks and searches beneath a supply board. A ration pack is still there.',
     'A familiar pattern of blazes draws {actor.name} to a forest cache with sealed food inside.',
     '{actor.name} checks a delivery box at a forest trail junction and takes the rations left inside.',
@@ -104,11 +104,11 @@ export const quirkScenes: EventTemplate[] = [
   ], theft, { category: 'social', roles: [{ id: 'actor', traits: ['kleptomaniac'] }, { id: 'target' }], conditions: [{ kind: 'item', role: 'target' }, { kind: 'item', role: 'actor' }], behaviors: [behavior('theft')] }),
   scene('curious-find', 'curious', [
     '{actor.name} opens an unmarked cache in {biome} without checking it first. Inside is a sealed ration pack.',
-    'An unfamiliar box in {biome} gets the better of {actor.name}\'s caution. This time it contains sealed rations.',
+    'An unfamiliar box in {biome} gets the better of {actor.name}\'s caution. This time it contains rations.',
     '{actor.name} lifts the lid of an unmarked trail box in {biome} and discovers a ration pack.',
     'Rather than leave a strange cache alone in {biome}, {actor.name} opens it and takes the sealed food inside.',
     '{actor.name} investigates a loose panel on a supply box in {biome}. A ration pack lies behind it.',
-    'A rattling cache draws {actor.name} off the path in {biome}. Opening it reveals sealed rations.',
+    'A rattling cache draws {actor.name} off the path in {biome}. Opening it reveals rations.',
     '{actor.name} cannot resist checking a box wedged beneath a sign in {biome}. The search yields a ration pack.',
   ], food, { behaviors: [behavior('risky-inspection')] }),
   scene('curious-empty', 'curious', [

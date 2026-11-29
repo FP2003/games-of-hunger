@@ -2,9 +2,9 @@ import type { EventTemplate } from '../domain';
 import { lootWeaponIdSet, weaponLootWeights } from './weapon-catalogue';
 import { rareExplosiveIds } from './loot-rarity';
 
-const utilities = [['ration', 10], ['rope', 10], ['flask', 10], ['blanket', 20], ['lantern', 25], ['scrap', 25]] as const;
+const utilities = [['ration', 10], ['rope', 10], ['flask', 10], ['blanket', 20], ['lantern', 20], ['fire-starter', 20], ['bandage', 10]] as const;
 const cacheContents: readonly (readonly [string, number])[] = [
-  ['ration', 8], ['rope', 8], ['flask', 8], ['blanket', 14], ['lantern', 16], ['scrap', 16],
+  ['ration', 8], ['rope', 8], ['flask', 8], ['blanket', 14], ['lantern', 12], ['fire-starter', 12], ['bandage', 8],
   ...weaponLootWeights(30, 1),
 ];
 const weapons = lootWeaponIdSet;

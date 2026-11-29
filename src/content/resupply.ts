@@ -5,7 +5,7 @@ import { weaponLootWeights } from './weapon-catalogue';
 export function publicResupplyScenes(items: ContentPack['items']): EventTemplate[] {
   const utility = [
     ['ration', 'flask', 'blanket'], ['rope', 'lantern', 'blanket'],
-    ['scrap', 'flask', 'rope'], ['blanket', 'lantern', 'scrap'],
+    ['fire-starter', 'flask', 'rope'], ['bandage', 'lantern', 'fire-starter'],
     ['flask', 'ration', 'rope'], ['lantern', 'blanket', 'ration'],
   ];
   const bundles = [
