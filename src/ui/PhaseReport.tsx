@@ -11,6 +11,7 @@ export function PhaseReport({ run, cursor, portrait, exportTarget }: { run: RunR
   const phase = report.events[0]?.phase;
   const player = (id: string) => run.input.cast.players.find(p => p.id === id)!;
   const regionName = (id: string) => run.input.content.biomes.find(b => b.id === id)?.name ?? id;
+  const anonymousAttackers = new Map(run.input.content.events.flatMap(event => event.combat?.anonymousAttacker ? [[event.id, event.combat.attacker] as const] : []));
   return <article ref={exportTarget} className="event-card phase-report" aria-label={phase ? `${phaseLabel(phase)} report` : 'Game ready'}>
     {phase ? <>
       <header className="phase-heading">
@@ -23,7 +24,7 @@ export function PhaseReport({ run, cursor, portrait, exportTarget }: { run: RunR
         return <section className="region-report region-theme" data-region={biome.id} key={biome.id} aria-label={`${biome.name} events`}>
           <h2><BiomeSymbol biome={biome.id} /> {biome.name}<small>{events.length} {events.length === 1 ? 'event' : 'events'}</small></h2>
           {events.map(e => <article className={`phase-event${!Object.keys(e.bindings).length ? ' arena-announcement' : ''}`} key={e.id}>
-            {!!Object.keys(e.bindings).length && <div className="event-portraits">{Object.values(e.bindings).map(id => <span key={id}>{portrait(player(id))}</span>)}</div>}
+            {!!Object.keys(e.bindings).length && <div className="event-portraits">{Object.entries(e.bindings).filter(([role]) => role !== anonymousAttackers.get(e.templateId)).map(([, id]) => <span key={id}>{portrait(player(id))}</span>)}</div>}
             <div className="phase-event-body">{!Object.keys(e.bindings).length && <span className="announcement-tag">Arena broadcast</span>}{e.templateId.startsWith('sponsor-') && <span className="gift-tag">Sponsor gift</span>}<p><CharacterText text={eventText(e)} players={run.input.cast.players} /></p>
               {e.facts.filter(f => f.type === 'move').map((f, i) => <small className="movement-tag" key={i}><CharacterText text={player(f.actorId!).name} players={run.input.cast.players} /> → {regionName(f.biome!)}</small>)}
               {e.confessional && <blockquote><strong><CharacterText text={confessionalLabel(run, e)} players={run.input.cast.players} /></strong><p><CharacterText text={e.confessional.text} players={run.input.cast.players} /></p></blockquote>}

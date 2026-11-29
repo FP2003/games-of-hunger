@@ -18,6 +18,7 @@ const reportViews = [
 ] as const;
 
 const percent = (value: number | null) => (value === null ? '—' : value.toFixed(2) + '%');
+const lootItemName = (id: string) => content.items.find((item) => item.id === id)?.name ?? (id === 'scrap' ? 'signal mirror' : id);
 
 export function DemoBatchReports({ stats }: { stats: DemoStats }) {
   const [view, setView] = useState<(typeof reportViews)[number]>(reportViews[0]);
@@ -334,10 +335,7 @@ function LootReport({ stats }: { stats: DemoStats }) {
                       <tbody>
                         {source.contents.map((item) => (
                           <tr key={item.itemDefinitionId}>
-                            <th>
-                              {content.items.find((i) => i.id === item.itemDefinitionId)?.name ??
-                                item.itemDefinitionId}
-                            </th>
+                            <th>{lootItemName(item.itemDefinitionId)}</th>
                             <td>{item.acquired}</td>
                             <td>{percent(item.itemPercent)}</td>
                             <td>{percent(item.containersPercent)}</td>
@@ -381,7 +379,7 @@ function LootReport({ stats }: { stats: DemoStats }) {
               .sort((a, b) => b[1] - a[1])
               .map(([id, n]) => (
                 <p key={id}>
-                  {content.items.find((i) => i.id === id)?.name ?? id}: {n}
+                  {lootItemName(id)}: {n}
                 </p>
               ))}
           </div>
