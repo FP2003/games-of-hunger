@@ -32,13 +32,15 @@ import { environmentalEncounters } from '../../src/content/environmental-encount
 import { contextualFinales } from '../../src/content/finale-encounters';
 import { lootWeaponIds } from '../../src/content/weapon-catalogue';
 import { weaponCoverWording } from '../../src/content/weapon-cover';
+import { sabotageScenes } from '../../src/content/sabotage';
+import { knockoutScenes } from '../../src/content/knockout';
 
 const independentlyAuthored = new Set([
   ...weaponFinaleScenes, ...weaponInjuryScenes, ...kneeFollowups, ...groupCooperation, ...supplyUseScenes, ...siteAccidentScenes, ...environmentalScenes,
   ...travelScenes, ...expandedTraitScenes, ...partyTravelScenes, ...openingPartyScenes, ...quirkScenes,
-  ...arenaGearScenes, ...intimidationScenes, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...contextualFinales,
+  ...arenaGearScenes, ...intimidationScenes, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...contextualFinales, ...sabotageScenes, ...knockoutScenes,
 ].map(scene => scene.id));
-for (const id of ['rope', 'lantern', 'scrap', 'explosive', ...lootWeaponIds]) independentlyAuthored.add(`sponsor-gift-${id}`);
+for (const id of ['rope', 'lantern', 'fire-starter', 'explosive', ...lootWeaponIds]) independentlyAuthored.add(`sponsor-gift-${id}`);
 independentlyAuthored.add('final-ally-qualification');
 const usesContextCatalogue = (template: EventTemplate) =>
   !independentlyAuthored.has(template.id) && template.lootSource !== 'resupply' &&

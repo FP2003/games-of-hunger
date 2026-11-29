@@ -15,14 +15,14 @@ it('counts both shelter standoff phrasings under one situation', () => {
   expect(new Set(shelter.variants.map((_, index) => combatSituationKey(shelter, index)))).toEqual(new Set(['situation:intimidation-shelter']));
 });
 
-it('requires and drops the actual signal mirror without causing an injury', () => {
+it('requires and drops the actual fire starter without causing an injury', () => {
   const state = initialState(input);
   const threat = scene('mirror-surrender');
   const bind = () => findBindings(threat, state, input.cast, input.content, ['alex', 'riley'], 'alex', random());
   expect(bind()).toBeNull();
-  state.items.push({ id: 'mirror', definitionId: 'scrap', name: 'signal mirror', ownerId: 'riley', biome: 'ruins', destroyed: false });
+  state.items.push({ id: 'starter', definitionId: 'fire-starter', name: 'fire starter', ownerId: 'riley', biome: 'ruins', destroyed: false });
   const bindings = bind()!;
   const result = applyEffects(state, threat.effects, bindings, input.content, random())!;
-  expect(result.state.items.find(item => item.id === 'mirror')).toMatchObject({ ownerId: null, destroyed: false });
+  expect(result.state.items.find(item => item.id === 'starter')).toMatchObject({ ownerId: null, destroyed: false });
   expect(combatRecord(threat, bindings, state, result.state, input.content, 0)).toMatchObject({ method: 'intimidation', outcome: 'unharmed' });
 });

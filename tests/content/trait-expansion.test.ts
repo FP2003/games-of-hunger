@@ -68,14 +68,18 @@ describe('six additional distinct traits', () => {
 
   it('gates the gullible scam on actual payment and credits the deceiver, respecting Loyal', () => {
     const input = setup(['gullible']);
-    const before = applyEffects(initialState(input), [{ kind: 'createItem', role: 'actor', definitionId: 'ration' }], { actor: 'a' }, input.content, random())!.state;
     const template = scene('trait-gullible-shortcut');
+    const armed = applyEffects(initialState(input), [{ kind: 'createItem', role: 'actor', definitionId: 'knife' }], bindings, input.content, random())!.state;
+    expect(findBindings(template, armed, input.cast, input.content, ['a', 'b'], 'a', random())).toBeNull();
+    const before = applyEffects(armed, [{ kind: 'createItem', role: 'actor', definitionId: 'ration' }], bindings, input.content, random(), 1)!.state;
+    expect(findBindings(template, before, input.cast, input.content, ['a', 'b'], 'a', random())).toEqual(bindings);
     const result = applyEffects(before, template.effects, bindings, input.content, random(), 0, [], input)!;
-    expect(result.state.items[0]).toMatchObject({ id: before.items[0].id, ownerId: 'b' });
+    expect(result.state.items[0]).toEqual(before.items[0]);
+    expect(result.state.items[1]).toMatchObject({ id: before.items[1].id, ownerId: 'b' });
     expect(result.facts).toContainEqual({ type: 'betrayal', actorId: 'b', targetId: 'a' });
     input.cast.players[1].traits = ['loyal'];
     expect(applyEffects(before, template.effects, bindings, input.content, random(), 0, [], input)).toBeNull();
-    expect(before.items[0].ownerId).toBe('a');
+    expect(before.items[1].ownerId).toBe('a');
   });
 
   it('applies each new selection bias to the right participant and disables it with Personality Off', () => {
