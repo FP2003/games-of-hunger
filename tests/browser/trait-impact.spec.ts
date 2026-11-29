@@ -55,6 +55,7 @@ test('real trait worker completes, persists and isolates demo batches', async ({
   await page.reload(); await openTraitImpact(page);
   await expect(panel.getByRole('status')).toContainText('2 / 2 complete');
   await page.getByRole('button', { name: 'Demo batches', exact: true }).click();
+  await page.getByText('Results actions', { exact: true }).click();
   await page.getByRole('button', { name: 'Reset demo statistics', exact: true }).click();
   await page.getByRole('button', { name: 'Trait impact', exact: true }).click();
   await expect(panel.getByRole('status')).toContainText('2 / 2 complete');

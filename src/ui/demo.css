@@ -1,4 +1,100 @@
-.demo-lab{min-width:0}.demo-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:24px 0}.demo-metrics article{border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}.demo-metrics strong{font-size:28px;color:var(--acid);font-variant-numeric:tabular-nums}.demo-metrics small{color:var(--muted)}.demo-table th:first-child{min-width:250px;max-width:650px;position:static}.demo-table p{font-weight:normal;overflow-wrap:anywhere}.demo-lab details{white-space:normal;overflow-wrap:anywhere}.demo-lab progress{width:100%;accent-color:var(--acid)}.demo-breakdowns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media(max-width:600px){.demo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-metrics article{padding:12px}.demo-breakdowns{grid-template-columns:1fr}.demo-lab .button-row{flex-wrap:wrap}}
+.demo-lab { min-width: 0; }
+.demo-lab details { white-space: normal; overflow-wrap: anywhere; }
+.demo-lab progress { width: 100%; accent-color: var(--acid); }
+
+.demo-batch.stats-board { margin-bottom: var(--space-5); }
+.demo-batch .stats-controls {
+  display: grid;
+  grid-template-columns: minmax(8rem, .55fr) minmax(0, 1fr) minmax(10rem, 1fr);
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+.demo-batch .stats-controls .field { min-width: 0; }
+.demo-batch-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.demo-results-actions summary {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.demo-results-actions summary:hover { background: var(--surface-2); }
+.demo-results-actions .button-row { margin-top: var(--space-2); }
+
+.demo-report-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+.demo-report-switch button {
+  min-height: 44px;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.demo-report-switch button:hover { background: var(--panel); color: var(--text); }
+.demo-report-switch button[aria-pressed=true] {
+  background: var(--surface-2);
+  border-color: var(--acid);
+  color: var(--acid);
+}
+.demo-report > h2 { margin-bottom: var(--space-4); }
+.demo-report .stats-board { margin-bottom: var(--space-5); }
+.demo-report .stats-board > h3:first-child { margin-top: 0; }
+.demo-report .stats-table-scroll + .stats-table-scroll { margin-top: var(--space-4); }
+.demo-report .stats-board > details { margin-top: var(--space-3); }
+.demo-report-details { border-top: 1px solid var(--line); }
+.demo-report-details > summary {
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.demo-report-details[open] > .stats-table-scroll { margin-bottom: var(--space-3); }
+.demo-report > .stats-board { margin-top: var(--space-4); }
+
+.demo-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid var(--line);
+}
+.demo-overview > div { padding: var(--space-4); }
+.demo-overview > div + div { border-inline-start: 1px solid var(--line); }
+.demo-overview dt { color: var(--muted); font-size: var(--text-sm); }
+.demo-overview dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.demo-report .demo-method-definition {
+  min-width: 13rem;
+  text-align: left;
+  white-space: normal;
+}
+.demo-table th:first-child { min-width: 250px; max-width: 650px; position: static; }
+.demo-table p { font-weight: normal; overflow-wrap: anywhere; }
+.demo-breakdowns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+
+@media (max-width: 640px) {
+  .demo-batch .stats-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
+  .demo-batch .stats-controls .field:last-child { grid-column: 1 / -1; }
+  .demo-report-switch, .demo-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demo-report-switch button { padding-inline: var(--space-2); }
+  .demo-overview > div:nth-child(3) { border-inline-start: 0; }
+  .demo-overview > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .demo-breakdowns { grid-template-columns: 1fr; }
+}
+
 .trait-impact>p{line-height:1.7}.trait-study-selection{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-4);border:0;margin:var(--space-3) 0 0;padding:0}.trait-study-selection label{display:flex;align-items:center;gap:7px;font-size:12px}.trait-legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:24px 0}.trait-legend>span{padding:7px 12px;border:2px solid;border-radius:6px;font-size:12px}.trait-legend small{color:var(--muted);line-height:1.7;flex:1;min-width:180px}.trait-impact .positive{border-color:#a8d879}.trait-impact .normal{border-color:#84baff}.trait-tier{display:grid;grid-template-columns:135px minmax(0,1fr);border:1px solid var(--line);margin:10px 0;border-radius:6px;overflow:hidden}.trait-tier-heading{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px;background:#263126}.trait-tier-heading strong{font:32px Georgia,serif;color:var(--acid)}.trait-tier-heading span{font-size:11px;line-height:1.5}.trait-tier-cards{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:16px;min-width:0}.trait-card{border:2px solid;border-radius:6px;background:#172019;flex:1 1 175px;max-width:360px;min-width:0;padding:12px}.trait-card summary{display:flex;flex-direction:column;gap:8px}.trait-card summary strong{font-size:14px}.trait-card summary b{font-variant-numeric:tabular-nums;font-size:18px;color:#e5ebd8}.trait-card small{color:var(--muted);font-size:10px}.trait-card p{font-size:12px;line-height:1.7}.trait-conclusion{padding:16px;background:var(--surface-2);border:1px solid var(--line)}
 .trait-impact .trait-import input[type=file]{display:block;max-width:100%;padding:8px}
 .trait-card summary::after{content:'View evidence ▾';font-size:10px;color:var(--muted);margin-top:3px}.trait-card[open] summary::after{content:'Hide evidence ▴'}.trait-card summary:focus-visible{outline:2px solid var(--acid);outline-offset:5px}

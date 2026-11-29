@@ -171,40 +171,43 @@ export function addDemoRun(stats: DemoStats, run: RunRecord, eligible?: Readonly
   increment(stats.bloodbathHistogram, String(sample.bloodbathDeaths));
   stats.gameSamples.push(sample);
 }
-export function demoMetrics(s: DemoStats): { label: string; value: number; denominator: number; percent?: boolean }[] {
+export type DemoMetricGroup = 'combat' | 'loot' | 'content' | 'methods';
+
+export function demoMetrics(s: DemoStats, group?: DemoMetricGroup) {
   const t = s.totals;
-  return [
-    { label: 'Bloodbath weapon recipients / game', value: s.supplies?.openingWeaponRecipients ?? 0, denominator: s.supplies?.games ?? 0 },
-    { label: 'Bloodbath survivors armed', value: s.supplies?.openingArmed ?? 0, denominator: s.supplies?.openingSurvivors ?? 0, percent: true },
-    { label: 'Game length (calendar days)', value: t.days, denominator: s.games },
-    { label: 'Assignment rounds / game', value: t.rounds, denominator: s.games },
-    { label: 'Deaths / bloodbath', value: t.bloodbathDeaths, denominator: s.games },
-    { label: 'Deaths / round (includes opening)', value: t.deaths, denominator: t.rounds },
-    { label: 'Deaths / day round', value: t.dayDeaths, denominator: t.dayRounds },
-    { label: 'Deaths / night round', value: t.nightDeaths, denominator: t.nightRounds },
-    { label: 'Loot acquisitions / game', value: t.loot, denominator: s.games },
-    { label: 'Region moves / game', value: t.moves, denominator: s.games },
-    { label: 'Event passages / game', value: t.events, denominator: s.games },
-    { label: 'Combat passages / game', value: t.combatFights, denominator: s.games },
-    { label: 'Ordinary combat passages / game', value: t.ordinaryFights, denominator: s.games },
-    { label: 'Held weapon use / armed attacker opportunities', value: t.heldWeaponAttacks, denominator: t.armedAttacks, percent: true },
-    { label: 'Combat ending in death', value: t.combatDeaths, denominator: t.combatFights, percent: true },
-    { label: 'Combat ending in injury', value: t.combatInjuries, denominator: t.combatFights, percent: true },
-    { label: 'Combat ending unharmed', value: t.combatUnharmed, denominator: t.combatFights, percent: true },
-    ...combatMethodDefinitions.filter(d => d.method !== 'unknown').map(d => ({ label: `${d.label} / combat passages`, value: s.combatMethods[d.method] ?? 0, denominator: t.combatFights, percent: true })),
-    { label: 'Self-caused accidents / deaths (legacy wording estimate)', value: t.selfDeaths, denominator: t.deaths, percent: true },
-    { label: 'Combat method unspecified', value: t.unknownMethods, denominator: t.combatFights, percent: true },
-    { label: 'Combat participation / living tribute-rounds (day/night)', value: t.combatParticipants, denominator: t.livingAssignments, percent: true },
+  const metrics: { group: DemoMetricGroup; label: string; value: number; denominator: number; percent?: boolean }[] = [
+    { group: 'loot', label: 'Bloodbath weapon recipients / game', value: s.supplies?.openingWeaponRecipients ?? 0, denominator: s.supplies?.games ?? 0 },
+    { group: 'loot', label: 'Bloodbath survivors armed', value: s.supplies?.openingArmed ?? 0, denominator: s.supplies?.openingSurvivors ?? 0, percent: true },
+    { group: 'combat', label: 'Game length (calendar days)', value: t.days, denominator: s.games },
+    { group: 'combat', label: 'Assignment rounds / game', value: t.rounds, denominator: s.games },
+    { group: 'combat', label: 'Deaths / bloodbath', value: t.bloodbathDeaths, denominator: s.games },
+    { group: 'combat', label: 'Deaths / round (includes opening)', value: t.deaths, denominator: t.rounds },
+    { group: 'combat', label: 'Deaths / day round', value: t.dayDeaths, denominator: t.dayRounds },
+    { group: 'combat', label: 'Deaths / night round', value: t.nightDeaths, denominator: t.nightRounds },
+    { group: 'loot', label: 'Loot acquisitions / game', value: t.loot, denominator: s.games },
+    { group: 'loot', label: 'Region moves / game', value: t.moves, denominator: s.games },
+    { group: 'content', label: 'Event passages / game', value: t.events, denominator: s.games },
+    { group: 'combat', label: 'Combat passages / game', value: t.combatFights, denominator: s.games },
+    { group: 'combat', label: 'Ordinary combat passages / game', value: t.ordinaryFights, denominator: s.games },
+    { group: 'combat', label: 'Held weapon use / armed attacker opportunities', value: t.heldWeaponAttacks, denominator: t.armedAttacks, percent: true },
+    { group: 'combat', label: 'Combat ending in death', value: t.combatDeaths, denominator: t.combatFights, percent: true },
+    { group: 'combat', label: 'Combat ending in injury', value: t.combatInjuries, denominator: t.combatFights, percent: true },
+    { group: 'combat', label: 'Combat ending unharmed', value: t.combatUnharmed, denominator: t.combatFights, percent: true },
+    ...combatMethodDefinitions.filter(d => d.method !== 'unknown').map(d => ({ group: 'methods' as const, label: `${d.label} / combat passages`, value: s.combatMethods[d.method] ?? 0, denominator: t.combatFights, percent: true })),
+    { group: 'combat', label: 'Self-caused accidents / deaths (legacy wording estimate)', value: t.selfDeaths, denominator: t.deaths, percent: true },
+    { group: 'methods', label: 'Combat method unspecified', value: t.unknownMethods, denominator: t.combatFights, percent: true },
+    { group: 'combat', label: 'Combat participation / living tribute-rounds (day/night)', value: t.combatParticipants, denominator: t.livingAssignments, percent: true },
     ...(['opening', 'voluntary', 'forced', 'encounter'] as const).flatMap(kind => [
-      { label: `${kind[0].toUpperCase() + kind.slice(1)} travel passages / game`, value: t[`${kind}Passages`], denominator: s.games },
-      { label: `${kind[0].toUpperCase() + kind.slice(1)} individual moves / game`, value: t[`${kind}Moves`], denominator: s.games },
+      { group: 'loot' as const, label: `${kind[0].toUpperCase() + kind.slice(1)} travel passages / game`, value: t[`${kind}Passages`], denominator: s.games },
+      { group: 'loot' as const, label: `${kind[0].toUpperCase() + kind.slice(1)} individual moves / game`, value: t[`${kind}Moves`], denominator: s.games },
     ]),
-    { label: 'Ordinary fights / voluntary travel passages', value: t.ordinaryFights, denominator: t.voluntaryPassages },
-    { label: 'Finale deaths / all deaths', value: t.finaleDeaths, denominator: t.deaths, percent: true },
-    { label: 'Credited kills / all deaths', value: t.creditedDeaths, denominator: t.deaths, percent: true },
-    { label: 'Uncredited environmental deaths / all deaths', value: t.environmentalDeaths, denominator: t.deaths, percent: true },
-    { label: 'Bloodbath deadliest phase (including ties)', value: s.gameSamples.filter(g => g.bloodbathDeadliest).length, denominator: s.games, percent: true },
+    { group: 'loot', label: 'Ordinary fights / voluntary travel passages', value: t.ordinaryFights, denominator: t.voluntaryPassages },
+    { group: 'combat', label: 'Finale deaths / all deaths', value: t.finaleDeaths, denominator: t.deaths, percent: true },
+    { group: 'combat', label: 'Credited kills / all deaths', value: t.creditedDeaths, denominator: t.deaths, percent: true },
+    { group: 'combat', label: 'Uncredited environmental deaths / all deaths', value: t.environmentalDeaths, denominator: t.deaths, percent: true },
+    { group: 'combat', label: 'Bloodbath deadliest phase (including ties)', value: s.gameSamples.filter(g => g.bloodbathDeadliest).length, denominator: s.games, percent: true },
   ];
+  return metrics.filter(metric => !group || metric.group === group).map(({ group: _group, ...metric }) => metric);
 }
 
 export function demoReport(stats: DemoStats, content: ContentPack) {
