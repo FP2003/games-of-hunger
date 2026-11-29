@@ -40,7 +40,7 @@ it('gives a knocked-out player a recovery assignment before they can participate
   expect(attack.combat?.outcome).toBe('injury');
   const victim = attack.bindings.target;
   const next = run.events.slice(attack.sequence + 1).find(event => Object.values(event.bindings).includes(victim))!;
-  expect(next.templateId).toMatch(new RegExp(`^${attack.templateId}-(recovery|rescue)$`));
+  expect(next.templateId).toMatch(new RegExp(`^${attack.templateId}-(recovery|rescue)(?:-(roam|warning|weather))?$`));
   expect(next.phase.index).toBe(attack.phase.index + 1);
   expect(RunRecordSchema.safeParse(run).success).toBe(true);
 });

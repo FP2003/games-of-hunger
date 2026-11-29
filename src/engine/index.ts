@@ -218,8 +218,10 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
     for (const patient of state.players.filter(p => p.alive && p.markers[knockoutMarker] !== undefined)) {
       if (assigned.has(patient.id)) continue;
       const available = state.players.filter(p => p.alive && !assigned.has(p.id)).map(p => p.id);
-      const choices = knockoutRecovery.filter(template => template.phases.includes(phase.kind)).flatMap(template => {
+      const travel = requestedTravel(patient.id, state, events, phase, travelContent);
+      const choices = knockoutRecovery.filter(template => template.phases.includes(phase.kind) && (template.travel ?? null) === travel).flatMap(template => {
         const bindings = findBindings(template, state, input.cast, input.content, available, patient.id, mechanics, input.settings.personality !== 'off');
+        if (bindings && Object.values(bindings).some(id => requestedTravel(id, state, events, phase, travelContent) !== travel)) return [];
         return bindings ? [{ value: { template, bindings }, weight: template.weight }] : [];
       });
       if (!choices.length) continue;
