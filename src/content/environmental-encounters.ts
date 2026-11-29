@@ -59,9 +59,9 @@ export const environmentalEncounters: EventTemplate[] = [
   injury('split-rain-screen', '{actor.name} backs {target.name} against a rain screen in {biome}. A torn panel catches {target.name} across the shoulder. The cut is still bleeding when {target.name} gets free, and the blanket caught in the frame tears apart.', 'shoulder', [
     at('ruins', 'forest'), holds('target', 'blanket'),
   ], [{ kind: 'destroyItem', role: 'target', definitionId: 'blanket' }]),
-  injury('blown-wayfinder', '{actor.name} confronts {target.name} at a loose directional sign. The panel swings around, shatters the signal mirror in {target.name}’s hand, and opens a bleeding cut in the thigh. {actor.name} uses the interruption to leave for {biome}.', 'thigh', [
-    at('desert', 'mountains', 'tundra'), holds('target', 'scrap'),
-  ], [{ kind: 'destroyItem', role: 'target', definitionId: 'scrap' }, retreat]),
+  injury('blown-wayfinder', '{actor.name} confronts {target.name} at a loose directional sign. The panel swings around, knocking the fire starter from {target.name}’s hand and opening a bleeding cut in the thigh. The fire starter breaks under the panel as {actor.name} leaves for {biome}.', 'thigh', [
+    at('desert', 'mountains', 'tundra'), holds('target', 'fire-starter'),
+  ], [{ kind: 'destroyItem', role: 'target', definitionId: 'fire-starter' }, retreat]),
   injury('lockout-barrier', '{actor.name} blocks the path at a closing barrier in {biome}. {target.name} squeezes through just as the frame jams, opening a cut along the side. Their water flask falls on the other side of the barrier, and they leave it behind.', 'side', [
     at('ruins'), holds('target', 'flask'),
   ], [{ kind: 'dropItem', role: 'target', definitionId: 'flask' }], { phases: ['day'], weight: 0.21 }),
@@ -79,9 +79,9 @@ export const environmentalEncounters: EventTemplate[] = [
   encounter('separated-by-bulkhead', 'A bulkhead drops between {actor.name} and {target.name} during a confrontation in {biome}. It cuts off the fight and leaves {actor.name} on the same side as a discarded water flask. Both escape unhurt, and {actor.name} takes the flask.', [
     at('ruins'), { kind: 'groundItem', role: 'actor', definitionId: 'flask' }, { kind: 'item', role: 'actor', definitionId: 'flask', exists: false },
   ], [{ kind: 'acquireItem', role: 'actor', definitionId: 'flask' }, resentment], { phases: ['day'], weight: 0.25 }),
-  encounter('dust-barrier', '{actor.name} pursues {target.name} until blowing dust blots out the trail. {target.name} drops a signal mirror while feeling for the path, then crosses the boundary unharmed.', [
-    at('desert'), holds('target', 'scrap'),
-  ], [{ kind: 'dropItem', role: 'target', definitionId: 'scrap' }, { kind: 'move', role: 'target', biome: 'adjacent', avoidDanger: true }, resentment]),
+  encounter('dust-barrier', '{actor.name} pursues {target.name} until blowing dust blots out the trail. {target.name} drops a fire starter while feeling for the path, then crosses the boundary unharmed.', [
+    at('desert'), holds('target', 'fire-starter'),
+  ], [{ kind: 'dropItem', role: 'target', definitionId: 'fire-starter' }, { kind: 'move', role: 'target', biome: 'adjacent', avoidDanger: true }, resentment]),
   encounter('perimeter-sprinklers', 'During a standoff in {biome}, the old sprinkler line bursts. {target.name} helps {helper.name} back from the slick path, but their rations are soaked. {actor.name} gives up the pursuit, and all three leave without injury.', [
     at('ruins', 'forest'), holds('target', 'ration'), { kind: 'relationship', from: 'target', to: 'helper', minTrust: 15 },
   ], [{ kind: 'destroyItem', role: 'target', definitionId: 'ration' }, { kind: 'relationship', from: 'helper', to: 'target', trust: 20, grudge: -10, fact: 'assistance' }], { roles: [...pair, { id: 'helper' }], weight: 0.22 }),
