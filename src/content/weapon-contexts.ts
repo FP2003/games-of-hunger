@@ -84,7 +84,7 @@ for (const [id, p] of Object.entries(profiles)) {
   }
   weaponContextWording[`weapon-${id}-disarmed`] = [
     `{target.name} lays the ${weapon} across a knee to retie a boot in {biome}; {actor.name} snatches it and backs away before {target.name} can stand, leaving the former owner alive and uninjured.`,
-    `{actor.name} offers to demonstrate a different grip on the ${weapon} in {biome}; {target.name} hands it over and realizes too late that {actor.name} intends to keep it, then withdraws unharmed.`,
+    `{actor.name} swings a gate shut in {biome}, trapping the ${weapon} against a post. {target.name} lets go and backs away unhurt. {actor.name} takes the weapon.`,
     `{target.name} reaches down to help {actor.name} out of a shallow ditch in {biome}; {actor.name} grabs the weapon wrist instead and takes the ${weapon}, letting {target.name} retreat without injury.`,
     `{actor.name} closes inside {target.name}'s weapon arm in {biome} and locks the wrist against the chest until the ${weapon} is released; {target.name} pulls free unhurt while {actor.name} retains it.`,
     `{target.name} tries to climb a loose bank in {biome} while carrying the ${weapon}; {actor.name} tugs a trouser hem, forcing {target.name} to drop the weapon to catch the edge, then gathers it while {target.name} climbs away unharmed.`,
