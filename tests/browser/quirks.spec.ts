@@ -16,7 +16,7 @@ for (const width of [1280, 390]) test(`DD quirks persist, respect slots and expo
   for (const name of ['On Guard', 'Forest-wise']) await expect(dialog.getByRole('checkbox', { name, exact: true })).toBeDisabled();
   for (const name of drawbacks) await dialog.getByRole('checkbox', { name, exact: true }).check();
   await expect(dialog.getByRole('status', { name: 'Positive trait count' })).toHaveText('2 / 2');
-  await expect(dialog.locator('.trait-descriptions')).toContainText('held oil lantern');
+  await expect(dialog.locator('.trait-descriptions')).toContainText('without a lantern');
   await expect(dialog.locator('.trait-descriptions')).toContainText('Loyal still protects');
   expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   await dialog.getByRole('button', { name: 'Done', exact: true }).click();

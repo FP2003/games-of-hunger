@@ -67,7 +67,7 @@ describe('DD-inspired trait contracts and authored scenes', () => {
 
   it('commits theft from the correct owner even when equipped, respects Loyal, and rejects missing possessions atomically', () => {
     const input = setup(['kleptomaniac']);
-    let state = equip(input, equip(input, initialState(input), 'b', 'rope'), 'a', 'scrap');
+    let state = equip(input, equip(input, initialState(input), 'b', 'rope'), 'a', 'fire-starter');
     const result = applyEffects(state, scene('kleptomaniac-spare').effects, bindings, input.content, random(), 0, [], input)!;
     expect(result.state.items.find(item => item.definitionId === 'rope')?.ownerId).toBe('a');
     expect(result.facts).toContainEqual(expect.objectContaining({ type: 'theft', actorId: 'a', targetId: 'b', itemDefinitionId: 'rope' }));
@@ -218,7 +218,7 @@ describe('full replay behavior', () => {
     const other = generateRun(changed, narrativeAdapter);
     expect(other.events.map(event => [event.templateId, event.bindings, event.facts, event.state])).toEqual(run.events.map(event => [event.templateId, event.bindings, event.facts, event.state]));
     expect(defaultContentPack.items.some(item => item.curse)).toBe(false);
-    expect(defaultContentPack.items.find(item => item.id === 'lantern')?.name).toBe('oil lantern');
+    expect(defaultContentPack.items.find(item => item.id === 'lantern')?.name).toBe('lantern');
     expect(defaultContentPack.events.some(template => template.category === 'curse' || template.effects.some(effect => effect.kind === 'curse'))).toBe(false);
     expect(defaultContentPack.confessionals.some(template => template.triggers.includes('curse'))).toBe(false);
     expect(JSON.stringify(defaultContentPack)).not.toMatch(/crooked-compass|whispering-tin|dinner-bell|Crooked Compass|Whispering Tin|Squeaky Boots/);

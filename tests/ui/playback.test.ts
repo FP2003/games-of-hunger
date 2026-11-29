@@ -1,7 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { nextBroadcastStep, phaseEndCursor, phaseReport, visiblePlayback } from '../../src/ui/playback';
+import { PhaseReport } from '../../src/ui/PhaseReport';
+import { defaultContentPack } from '../../src/content';
+import { generateRun } from '../../src/engine';
+import { narrativeAdapter } from '../../src/narrative';
 import type { EventRecord } from '../../src/domain';
 import { fixtureRun } from '../fixtures';
+
+it('conceals the named participant in an anonymous attack report', () => {
+  const attack = defaultContentPack.events.find(scene => scene.id === 'knockout-abandoned-anonymous')!;
+  const recovery = defaultContentPack.events.find(scene => scene.id === 'knockout-abandoned-recovery')!;
+  const run = generateRun({
+    ...fixtureRun.input, cast: { ...fixtureRun.input.cast, players: fixtureRun.input.cast.players.slice(0, 2) },
+    content: { ...defaultContentPack, id: 'anonymous-report-test', events: [{ ...attack, phases: ['opening'] }, recovery] },
+  }, narrativeAdapter);
+  const event = run.events[0];
+  const name = (role: 'target' | 'actor') => run.input.cast.players.find(player => player.id === event.bindings[role])!.name;
+  expect(event.templateId).toBe(attack.id);
+  expect(event.confessional).toBeNull();
+  const report = renderToStaticMarkup(createElement(PhaseReport, { run, cursor: 1, portrait: player => `portrait:${player.name}`, exportTarget: { current: null } }));
+  expect(report).toContain(`portrait:${name('target')}`);
+  expect(report).not.toContain(name('actor'));
+});
 
 describe('spoiler-free playback boundary', () => {
   it('uses initial state and no event until the first reveal', () => {
