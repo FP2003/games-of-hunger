@@ -454,8 +454,8 @@ export function App({ services }: { services: AppServices }) {
     <button className="subtle" onClick={() => download('replay.json', { kind: 'run', schemaVersion: 1, run, cursor })}>Export full replay</button>
     <button className="subtle" onClick={() => { setAuto(false); setShowRelationships(true); }}>Relationship network</button>
   </>;
-  const sceneExport = run && event && broadcastPage === 'phase' && <SceneExport
-    key={`${run.id}:${cursor}`} target={sceneTarget} title={`${run.input.cast.title} - ${phaseLabel(event.phase)}`} onExport={() => setAuto(false)}
+  const sceneExport = run && event && <SceneExport
+    key={`${run.id}:${cursor}:${broadcastPage}`} target={sceneTarget} title={`${run.input.cast.title} - ${finished ? 'Results' : phaseName}`} onExport={() => setAuto(false)}
   />;
   const player = cast.players.find(p => p.id === selected);
   const runPlayer = (id: string) => run!.input.cast.players.find(p => p.id === id)!;
@@ -643,8 +643,8 @@ export function App({ services }: { services: AppServices }) {
         {saveFailed && <div className="save-recovery panel"><p>Keep this replay by exporting it, retry saving, or load the progress saved by another page.</p><div className="button-row"><button onClick={() => void save(run, cursor)}>Retry saving progress</button><button onClick={() => void reloadProgress()}>Load saved progress</button></div></div>}
         <div className={finished ? 'watch-layout finished' : 'watch-layout'}><section className="broadcast" data-revealed={cursor}>
         {broadcastPage === 'phase' && <PhaseReport run={run} cursor={cursor} exportTarget={sceneTarget} portrait={p => <Portrait player={p} repository={repository} />} />}
-        {broadcastPage === 'fallen' && <FallenTributes run={run} cursor={cursor} portrait={p => <Portrait player={p} repository={repository} large />} />}
-        {finished && <section className="results panel">
+        {broadcastPage === 'fallen' && <FallenTributes run={run} cursor={cursor} exportTarget={sceneTarget} portrait={p => <Portrait player={p} repository={repository} large />} />}
+        {finished && <section ref={sceneTarget} className="results panel">
           <header className="winner">
             <Portrait player={runPlayer(run.winnerId)} repository={repository} large />
             <div><h1 tabIndex={-1}>{name(run.winnerId)} wins</h1><p>{run.input.cast.title} · {run.input.cast.players.length} tributes</p></div>
@@ -653,11 +653,11 @@ export function App({ services }: { services: AppServices }) {
             <figcaption>{phaseLabel(highlight.phase)} · {run.input.content.biomes.find(b => b.id === highlight.biome)?.name}</figcaption>
             <blockquote><p><CharacterText text={eventText(highlight)} players={run.input.cast.players} /></p></blockquote>
           </figure>}
-          <div className="button-row">
+          <div className="button-row" data-png-exclude>
             <button className="primary" onClick={() => continueSeason(run)}>Start another season</button>
             <button className="subtle" onClick={() => download('season-recap.txt', seasonRecap(run), true)}>Export recap</button>
           </div>
-          {completionFailureRunId === run.id && <button onClick={() => { repository.recordCompleted(run).then(h => { setHistory(h); setCompletionFailureRunId(current => current === run.id ? null : current); completedIds.current.add(run.id); setNotice('Season history saved.'); }).catch(e => setError(message(e))); }}>Retry saving season</button>}
+          {completionFailureRunId === run.id && <button data-png-exclude onClick={() => { repository.recordCompleted(run).then(h => { setHistory(h); setCompletionFailureRunId(current => current === run.id ? null : current); completedIds.current.add(run.id); setNotice('Season history saved.'); }).catch(e => setError(message(e))); }}>Retry saving season</button>}
           <h2>Final standings</h2>
           <ol className="placements podium" aria-label="Top finishers">
             {podium.map(placement => <li key={placement.playerId} value={placement.rank} data-rank={placement.rank}>
@@ -668,7 +668,7 @@ export function App({ services }: { services: AppServices }) {
               </div>
             </li>)}
           </ol>
-          {remainingStandings.length > 0 && <details className="remaining-standings">
+          {remainingStandings.length > 0 && <details className="remaining-standings" data-png-expand>
             <summary>Remaining standings · {remainingStandings.length} tributes</summary>
             <ol className="placements" aria-label="Remaining finishers">
               {remainingStandings.map(placement => <li key={placement.playerId} value={placement.rank}>

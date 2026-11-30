@@ -5,12 +5,43 @@ async function scenePng(node: HTMLElement): Promise<Blob> {
   const { toBlob } = await import('html-to-image');
   await document.fonts.ready;
   await Promise.all(Array.from(node.querySelectorAll('img'), image => image.decode().catch(() => undefined)));
-  const blob = await toBlob(node, {
-    pixelRatio: 2,
-    preferredFontFormat: 'woff2',
-  });
-  if (!blob) throw new Error('The image could not be created. Please try again.');
-  return blob;
+
+  const excluded = 'details, [data-png-exclude]';
+  const staging = document.createElement('div');
+  let capture = node;
+  if (node.querySelector(excluded)) {
+    // Let the cleaned report reflow before html-to-image measures it.
+    capture = node.cloneNode(true) as HTMLElement;
+    capture.querySelectorAll('details[data-png-expand]').forEach(details => {
+      const section = document.createElement('div');
+      section.className = details.className;
+      details.querySelector(':scope > summary')?.remove();
+      section.append(...details.childNodes);
+      details.replaceWith(section);
+    });
+    capture.querySelectorAll(excluded).forEach(element => element.remove());
+    staging.inert = true;
+    Object.assign(staging.style, {
+      position: 'fixed',
+      top: '0',
+      left: '-100000px',
+      width: `${node.getBoundingClientRect().width}px`,
+    });
+    staging.append(capture);
+    node.after(staging);
+  }
+
+  try {
+    const blob = await toBlob(capture, {
+      pixelRatio: 2,
+      preferredFontFormat: 'woff2',
+      style: { margin: '0' },
+    });
+    if (!blob) throw new Error('The image could not be created. Please try again.');
+    return blob;
+  } finally {
+    staging.remove();
+  }
 }
 
 export function SceneExport({ target, title, onExport }: {

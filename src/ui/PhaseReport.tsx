@@ -39,12 +39,12 @@ export function PhaseReport({ run, cursor, portrait, exportTarget }: { run: RunR
   </article>;
 }
 
-export function FallenTributes({ run, cursor, portrait }: { run: RunRecord; cursor: number; portrait: (player: PlayerDefinition) => ReactNode }) {
+export function FallenTributes({ run, cursor, portrait, exportTarget }: { run: RunRecord; cursor: number; portrait: (player: PlayerDefinition) => ReactNode; exportTarget: RefObject<HTMLElement | null> }) {
   const report = phaseReport(run, cursor);
   const phase = report.events[0]?.phase;
   if (!report.showFallen || !phase) return null;
   const player = (id: string) => run.input.cast.players.find(p => p.id === id)!;
-  return <section className="event-card fallen-tributes" aria-label="Fallen tributes">
+  return <section ref={exportTarget} className="event-card fallen-tributes" aria-label="Fallen tributes">
     <header className="phase-heading"><h1 aria-live="polite">Fallen tributes</h1><p className="scene-season-title">{run.input.cast.title} · {cursor === run.events.length ? 'The final roll call · since the last night' : `Day ${phase.day}${phase.day === 1 ? ' · including the bloodbath' : ''}`}</p></header>
     {report.fallenIds.length ? <div className="fallen-grid">{report.fallenIds.map(id => <article key={id}>{portrait(player(id))}<strong><CharacterText text={player(id).name} players={[player(id)]} /></strong><small>{player(id).team}</small></article>)}</div> : <p>No tributes fell today.</p>}
   </section>;
