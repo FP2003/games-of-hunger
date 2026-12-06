@@ -26,6 +26,13 @@ export function loyaltyAllows(effects: readonly Effect[], bindings: Record<strin
   return hostilePairs(effects, bindings).every(([actor, target]) => {
     const loyal = cast.players.find(p => p.id === actor)?.traits.includes('loyal');
     const betrayal = effects.some(e => e.kind === 'relationship' && e.fact === 'betrayal' && bindings[e.to] === actor && bindings[e.from] === target);
-    return !loyal || (!betrayal && !allied(state, actor, target));
+    if (!loyal) return true;
+    if (betrayal) return false;
+    if (!allied(state, actor, target)) return true;
+    const living = state.players.filter(player => player.alive);
+    return living.length === 2 && living.some(player => player.id === actor)
+      && living.some(player => player.id === target)
+      && effects.some(effect => effect.kind === 'eliminate' && effect.credit
+        && bindings[effect.credit] === actor && bindings[effect.role] === target);
   });
 }

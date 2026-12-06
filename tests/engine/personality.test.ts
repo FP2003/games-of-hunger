@@ -4,6 +4,7 @@ import { clearPhaseMarkers } from '../../src/engine/mechanics';
 import { applyEffects, createRandom, findBindings, generateRun, initialState } from '../../src/engine';
 import { eventWeight } from '../../src/engine';
 import { evacuationDeathChance } from '../../src/engine/arena';
+import { loyaltyAllows } from '../../src/engine/personality';
 import { defaultContentPack } from '../../src/content';
 import { narrativeAdapter } from '../../src/narrative';
 import { fixtureInput, fixturePack, fixtureRun } from '../fixtures';
@@ -26,6 +27,23 @@ describe('personality rules', () => {
     expect(found.target).toBe('c');
     input.settings.personality = 'off';
     expect(applyEffects(state, betrayal, bindings, input.content, createRandom('test'), 0, [], input)).not.toBeNull();
+  });
+
+  it('lets a Loyal tribute eliminate a mutual ally only when they are the last two alive', () => {
+    const input = setup(['loyal']);
+    const state = initialState(input);
+    const duel = input.content.events.find(event => event.id === 'final-beacon-1')!;
+    const findDuel = () => findBindings(duel, state, input.cast, input.content, ['a', 'b'], 'a', createRandom('loyal-duel'));
+    const fight = () => applyEffects(state, duel.effects, bindings, input.content, createRandom('loyal-duel'), 0, [], input);
+    state.players.find(player => player.id === 'd')!.alive = false;
+    expect(findDuel()).toBeNull();
+    expect(fight()).toBeNull();
+
+    state.players.find(player => player.id === 'c')!.alive = false;
+    expect(findDuel()).toEqual(bindings);
+    expect(fight()?.facts).toContainEqual({ type: 'elimination', actorId: 'a', targetId: 'b', biome: 'ruins' });
+    expect(loyaltyAllows([...duel.effects, ...betrayal], bindings, state, input.cast)).toBe(false);
+    expect(loyaltyAllows([{ kind: 'transferItem', from: 'target', to: 'actor', fact: 'theft' }], bindings, state, input.cast)).toBe(false);
   });
 
   it('increases betrayal odds for the disloyal actor rather than the victim', () => {
