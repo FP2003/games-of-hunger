@@ -14,7 +14,7 @@ import { createLoreTracker } from './lore';
 import { requestedTravel } from './travel';
 import { expandedTraitWeight } from './trait-expansion';
 import { quirkWeight } from './quirks';
-import { isSponsorGift, MAX_SPONSOR_GIFTS, sponsorChance } from './sponsors';
+import { isSponsorGift, MAX_SPONSOR_GIFTS, SPONSOR_GIFT_CHANCE } from './sponsors';
 import { narrowingChance, openingCasualtyBudget } from './pacing';
 export { createRandom } from './random';
 export { initialState, applyEffects, findBindings, getNemesis, getAlliances } from './mechanics';
@@ -388,7 +388,7 @@ function simulate(input: RunInput, narrative: NarrativeAdapter, outcomeOnly: boo
       if (!chosen && !finale && (phase.kind === 'day' || phase.kind === 'night') && sponsorGifts < MAX_SPONSOR_GIFTS) {
         const gifts = templates.filter(t => isSponsorGift(t) && t.phases.includes(phase.kind) &&
           (lastUsed[t.id] === undefined || phaseIndex - lastUsed[t.id] > t.cooldown));
-        if (gifts.length && sponsorRandom.next() < sponsorChance(input.cast.players.find(p => p.id === anchor)?.team)) {
+        if (gifts.length && sponsorRandom.next() < SPONSOR_GIFT_CHANCE) {
           candidates = [];
           for (const gift of gifts) addCandidate(gift);
           if (candidates.length) {
