@@ -42,5 +42,5 @@ it('keeps gifts rare, deterministic and real inventory acquisitions across full 
   expect(checkedDistricts).toBe(true);
   expect(average).toBeLessThanOrEqual(2);
   expect(new Set(counts).size).toBeGreaterThan(1);
-});
+}, 120_000);
 

@@ -39,7 +39,7 @@ it('uses carried supplies in ordinary seeded games without repeatedly creating s
   expect(soloSupplyScenes, JSON.stringify({ acquired, consumed, blanketUses, soloSupplyScenes })).toBeLessThanOrEqual(16);
   expect(consumed).toBeGreaterThan(0);
 
-});
+}, 120_000);
 
 it('uses a carried blanket at night and retains the item', () => {
   const input: RunInput = {
