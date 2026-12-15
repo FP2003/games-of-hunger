@@ -82,3 +82,36 @@ describe('moment-specific confessionals', () => {
     expect(defaultContentPack.confessionals.some(t => t.id === 'interview-loyal-14')).toBe(false);
   });
 });
+
+describe('interviews after a kill', () => {
+  const quietTexts = new Set(defaultContentPack.confessionals.filter(t => t.triggers.length === 1 && t.triggers[0] === 'survival').flatMap(t => t.variants));
+  const killCtx = (pick: number) => {
+    const ctx = context('opening-bloodbath-1');
+    ctx.after.players.find(p => p.id === 'riley')!.alive = false;
+    ctx.random = { next: () => 0, int: n => pick % n, pick: values => values[pick % values.length] };
+    return ctx;
+  };
+
+  it('gives the killer only kill-triggered lines, whichever line the random stream picks', () => {
+    for (let pick = 0; pick < 30; pick++) {
+      const result = selectConfessional(killCtx(pick));
+      if (!result) continue;
+      const template = defaultContentPack.confessionals.find(t => t.id === result.templateId)!;
+      expect(template.triggers).toContain('elimination');
+      expect(quietTexts.has(result.wording ?? "")).toBe(false);
+    }
+  });
+
+  it('returns no interview rather than a quiet line when kill-triggered lines are exhausted', () => {
+    const ctx = killCtx(0);
+    ctx.content = { ...ctx.content, confessionals: ctx.content.confessionals.filter(t => !t.triggers.includes('elimination')) };
+    expect(selectConfessional(ctx)).toBeNull();
+    ctx.lastUsed = Object.fromEntries(defaultContentPack.confessionals.filter(t => t.triggers.includes('elimination')).map(t => [t.id, ctx.sequence]));
+    expect(selectConfessional({ ...ctx, content: defaultContentPack })).toBeNull();
+  });
+
+  it('keeps the standing-around line tied to the kill', () => {
+    const killer = defaultContentPack.confessionals.find(t => t.id === 'interview-killer')!;
+    expect(killer.variants.join(' ')).not.toContain('standing here');
+  });
+});
