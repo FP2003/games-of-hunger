@@ -45,7 +45,7 @@ it('gives a knocked-out player a recovery assignment before they can participate
   expect(RunRecordSchema.safeParse(run).success).toBe(true);
 });
 
-it('finishes recovery before the first elimination in the finale', () => {
+it('finishes recovery before the first elimination in a small game', () => {
   const scenes = knockoutScenes.filter(scene => scene.id.startsWith('knockout-abandoned') && !scene.combat?.anonymousAttacker);
   const run = generateRun({
     ...input, cast: { ...input.cast, players: input.cast.players.slice(0, 2) },
@@ -53,7 +53,9 @@ it('finishes recovery before the first elimination in the finale', () => {
       events: scenes.map(scene => scene.id === 'knockout-abandoned' ? { ...scene, phases: ['opening'] } : scene) },
   }, narrativeAdapter);
   expect(run.events[0].templateId).toBe('knockout-abandoned');
-  expect(run.events[1]).toMatchObject({ templateId: 'knockout-abandoned-recovery', phase: { kind: 'finale' } });
+  expect(run.events[1]).toMatchObject({ templateId: 'knockout-abandoned-recovery' });
+  // Duos now play ordinary scenes first, so recovery lands in the first day phase.
+  expect(run.events[1].phase.kind).not.toBe('opening');
   const elimination = run.events.find(event => event.facts.some(fact => fact.type === 'elimination'))!;
   expect(elimination.phase.index).toBeGreaterThan(run.events[1].phase.index);
 });

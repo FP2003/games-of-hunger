@@ -87,8 +87,8 @@ opening.push(event('opening-route-6', 'opening', '{actor.name} ducks the opening
 ], { phases: ['opening'] }));
 
 ['ration', 'rope', 'flask'].forEach((definitionId, i) => opening.push(event(`opening-bloodbath-${i + 1}`, 'opening', [
-  '{actor.name} pulls a sharpened scrap from the central food crate and stabs {target.name} in the chest as they reach for the same lid. {target.name} collapses and dies beside the crate; {actor.name} claims {item}.',
-  '{actor.name} wrenches a loose iron bar from the central tool rack and strikes {target.name} in the head. The blow kills {target.name}; {actor.name} takes {item}.',
+  '{actor.name} pulls a sharpened scrap from the central food crate and stabs {target.name} in the chest as they reach for the same lid. {target.name} collapses and dies beside the crate; the scrap is left in the wound and {actor.name} claims {item}.',
+  '{actor.name} wrenches a loose iron bar from the central tool rack and strikes {target.name} in the head. The blow kills {target.name}; {actor.name} drops the bar and takes {item}.',
   '{actor.name} trips {target.name} beside the central water cache, then shoves the heavy tank from its stand. It lands on {target.name}, causing fatal injuries; {actor.name} leaves with {item}.',
 ][i], [
   { kind: 'createItem', role: 'actor', definitionId }, { kind: 'eliminate', role: 'target', credit: 'actor' },
@@ -364,7 +364,8 @@ const confessionals: ConfessionalTemplate[] = reactions.map(([trait, triggers, v
 ].forEach(([trigger, text], i) => confessionals.push({ id: `interview-open-${i + 1}`, traits: [], tones: [...allTones], triggers: [trigger as FactType], speaker: trigger === 'elimination' ? 'eliminated' : 'any', variants: [text], cooldown: 8 }));
 
 const baseContentPack: ContentPack = ContentPackSchema.parse({
-  id: 'wild-broadcast', version: '1.54.0', title: 'The Wild Broadcast', ...defaultArena, items, loreCallbacks: pastSeasonCallbacks,
+  id: 'wild-broadcast', version: '1.55.0', title: 'The Wild Broadcast', ...defaultArena,
+  engine: { openingBudget: true, pacingPressure: true, combatSelection: 'varied', finaleAlternates: true }, items, loreCallbacks: pastSeasonCallbacks,
   markers: [
     { id: 'podium-resupply-collected', type: 'boolean', lifetime: 'season', description: 'This tribute collected supplies from the Center Podium delivery.' },
     { id: 'stolen-from', type: 'player', lifetime: 'season', description: 'The living player who stole from this participant.' },
@@ -387,7 +388,7 @@ export const defaultContentPack: ContentPack = ContentPackSchema.parse({ ...base
 
 /** Small integration/authoring pack. Production uses defaultContentPack. */
 export const starterContentPack: ContentPack = ContentPackSchema.parse({
-  ...defaultContentPack, id: 'wild-broadcast-starter',
+  ...defaultContentPack, id: 'wild-broadcast-starter', engine: undefined,
   events: [...opening, ...biomes.map(b => survival.find(e => e.id === `${b.id}-life-1`)!), ...social.slice(9, 13), conflict[0], ...finale.slice(0, 2)].map(withSceneVariety).map(withSupplyBalance).map(withDeathSite).map(withShortTravel).map(withQuirkBehaviors).map(withTransferPacing),
   confessionals: defaultContentPack.confessionals.filter(interview => !interview.eventIds),
 });

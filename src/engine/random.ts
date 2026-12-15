@@ -12,3 +12,14 @@ export function createRandom(seed: string): RandomSource {
   };
   return source;
 }
+
+/** Weighted pick that consumes exactly one `next()` from the given stream. */
+export function weighted<T>(values: { value: T; weight: number }[], random: RandomSource): T {
+  const total = values.reduce((sum, v) => sum + v.weight, 0);
+  let pick = random.next() * total;
+  for (const v of values) {
+    pick -= v.weight;
+    if (pick < 0) return v.value;
+  }
+  return values[values.length - 1].value;
+}

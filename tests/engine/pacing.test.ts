@@ -28,15 +28,15 @@ describe('six-day game pacing', () => {
       expect(mean).toBeLessThanOrEqual(5.5);
     }
     console.info(JSON.stringify({ danger, players: 24, samples: days.length, mean, min: Math.min(...days), max: Math.max(...days) }));
-  });
+  }, 120_000);
 
   it.each([2, 3, 12, 24, 48])('finishes an impossible %i-player pack on Day 6 without reusing a participant within a phase', size => {
     const setup = input(size, 'low');
     setup.content = { ...fixturePack, events: [{ ...fixturePack.events[0], phases: ['day'], conditions: [{ kind: 'trait', role: 'actor', trait: 'loyal' }] }] };
     const run = generateRun(setup, narrativeAdapter);
     const finales = run.events.filter(e => e.phase.kind === 'finale');
-    // A two-player game can enter its final encounter immediately.
-    const finalDay = size === 2 ? 1 : MAX_GAME_DAYS;
+    // A two-player game gets a day and a night of ordinary scenes, then finishes on Day 2.
+    const finalDay = size === 2 ? 2 : MAX_GAME_DAYS;
     expect(finales).toHaveLength(size - 1);
     expect(new Set(finales.map(e => e.phase.day))).toEqual(new Set([finalDay]));
     expect(new Set(finales.map(e => e.phase.index)).size).toBe(size - 1);

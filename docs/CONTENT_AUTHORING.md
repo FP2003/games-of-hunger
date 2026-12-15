@@ -38,6 +38,17 @@ The narrator avoids repeating an event template's last-used raw wording when ano
 
 Text must only describe committed effects. A transfer can select any eligible held item, so a revenge scene must not claim it returned the exact original stolen object. Elimination scenes are non-graphic but explicit about the action and cause of death. Explain how an attacker succeeds (trip, shove, ambush, sabotage), what happens to the target, and why the outcome is fatal or survivable. Avoid administrative conclusions such as "is removed" or "wins the contest" as substitutes for action. User-supplied signature items remain ordinary objects; scenes using tracked supplies require an ownership condition.
 
+## Engine settings
+
+A content pack may carry an optional `engine` object that opts into pacing and selection behaviour. Every field is optional and defaults to off (`combatSelection` to `'weighted'`), so packs and saved replays without the field behave exactly as before. Unknown keys are rejected. The default pack enables all of them.
+
+- `openingBudget`: bloodbath casualty budget sampled from the cast size, a limited opening weapon pool of pickups, and no ordinary eliminations or weapon pickups during the opening phase.
+- `pacingPressure`: narrowing and endgame pressure that prefers lethal outcomes as the cast shrinks and the day limit approaches.
+- `combatSelection`: `'weighted'` picks by template weight and prefers unused wording for armed attacks; `'varied'` also balances combat methods and situations across the season and varies finale weapons.
+- `finaleAlternates`: when no finale event binds the chosen anchor, search other living players as the anchor before falling back to the boundary scene.
+
+The engine reads these flags, not the pack ID. A pack copied from the default pack under a new ID keeps the `engine` field only if the copy includes it; copying just the events, items and markers gives the plain behaviour.
+
 ## Traits and relationships
 
 `src/content/personality.ts` contains twelve personality scenes, including recovery. Role traits and trait conditions are hard gates; ordinary personality weights are soft biases. With Personality Off, trait-only templates are excluded and personality rules and risk modifiers are disabled. Loyal and Disloyal are mutually exclusive in valid casts. Loyal eligibility blocks explicit betrayal and hostile actions against mutual allies; the binding search can choose another eligible target. Disloyal increases the acting betrayer’s weight, not the victim’s.

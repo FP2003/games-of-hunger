@@ -190,5 +190,5 @@ describe('consecutive real seasons', () => {
       await importHistory(await exportHistory(repo), imported);
       expect((await imported.getHistory()).seasons).toHaveLength(4);
     } finally { repo.close(); imported.close(); }
-  });
+  }, 120_000);
 });

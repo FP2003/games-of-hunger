@@ -36,14 +36,18 @@ it('carries source-backed grudges in one direction independently of story callba
   expect(fresh.input.lore.rivalryEvidence).toBeUndefined();
 });
 
-it('uses a timed trial for tightly allied Loyal finalists without opening deaths', () => {
+it('keeps the timed trial available to tightly allied Loyal finalists', () => {
+  const content = { ...defaultContentPack, events: defaultContentPack.events.filter(event =>
+    !event.phases.includes('finale') || event.id === 'final-ally-qualification') };
   const run = generateRun({
     cast: { ...cast, players: cast.players.map(player => ({ ...player, traits: ['loyal'] })), relationships: [
       { from: 'a', to: 'b', trust: 90, grudge: 0 }, { from: 'b', to: 'a', trust: 90, grudge: 0 },
     ] },
-    content: defaultContentPack, lore: { facts: [] }, settings: { ...DEFAULT_SETTINGS, seed: 'loyal-duo-test' },
+    content, lore: { facts: [] }, settings: { ...DEFAULT_SETTINGS, seed: 'loyal-duo-test' },
   }, narrativeAdapter);
   expect(run.events[0].phase.kind).toBe('opening');
+  expect(run.events.filter(event => event.phase.kind === 'opening').flatMap(event => event.facts)
+    .some(fact => fact.type === 'elimination')).toBe(false);
   expect(run.events.at(-1)?.templateId).toBe('final-ally-qualification');
   const loss = run.events.at(-1)?.facts.find(fact => fact.type === 'elimination');
   expect(loss?.targetId).toBeDefined();

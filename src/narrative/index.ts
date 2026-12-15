@@ -200,7 +200,10 @@ export function selectConfessional(input: ConfessionalInput): ConfessionalSelect
   // Personality-specific authored reactions get a larger share, while a cast
   // with no traits still has appropriate generic interviews.
   const priority = Math.max(...input.facts.map(fact => priorities[fact.type] ?? 0));
-  const primary = candidates.filter(c => c.priority === priority && c.variants.length);
+  // A speaker who caused or suffered a high-stakes fact (kill, revenge,
+  // betrayal, theft) may only answer about that fact, never with quiet filler.
+  const stakes = (playerId: string) => Math.max(0, ...input.facts.filter(f => f.actorId === playerId || f.targetId === playerId).map(f => priorities[f.type] ?? 0));
+  const primary = candidates.filter(c => c.priority === priority && c.variants.length && (stakes(c.player.id) < priorities.theft || c.priority >= stakes(c.player.id)));
   if (!primary.length) return null;
   // Authored scene matches take precedence over broad personality reactions.
   const contextual = primary.filter(c => c.template.eventIds?.length);

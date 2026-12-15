@@ -156,8 +156,9 @@ describe('structured combat and balance', () => {
     expect(RunRecordSchema.safeParse(JSON.parse(JSON.stringify(run))).success).toBe(true);
     const openingDeaths = run.events.filter(e => e.phase.kind === 'opening').flatMap(e => e.facts.filter(f => f.type === 'elimination')).length;
     expect(openingDeaths).toBeLessThanOrEqual(Math.floor(size / 2));
-    if (size === 2) {
-      expect(openingDeaths).toBe(0);
+    if (size <= 3) {
+      // Casts of five or fewer may open without a death; duos always do.
+      if (size === 2) expect(openingDeaths).toBe(0);
       expect(run.events.some(event => event.phase.kind === 'opening')).toBe(true);
     } else expect(openingDeaths).toBeGreaterThan(0);
   });
