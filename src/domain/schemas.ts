@@ -126,7 +126,21 @@ export const EventTemplateSchema = z.object({
 export const ConfessionalTemplateSchema = z.object({ id, traits: z.array(TraitSchema), tones: z.array(ToneSchema).min(1), triggers: z.array(FactTypeSchema).min(1), speaker: z.enum(['actor', 'target', 'any', 'eliminated']), idea: id.optional(), speakerRole: id.optional(), relationshipBasis: z.enum(['before', 'after']).optional(), variants: z.array(z.string().min(1).max(1000)).min(1), cooldown: z.number().int().nonnegative(), eventIds: z.array(id).min(1).optional(), relationship: z.object({ minTrust: z.number().int().min(-100).max(100).optional(), maxTrust: z.number().int().min(-100).max(100).optional(), minGrudge: z.number().int().min(0).max(100).optional(), maxGrudge: z.number().int().min(0).max(100).optional() }).strict().optional() }).strict();
 export const LORE_TYPES = ['win', 'betrayal', 'revenge', 'transfer', 'nemesis', 'curse', 'theft', 'elimination', 'assistance', 'alliance', 'grudge', 'reconciliation'] as const;
 const LoreCallbackSchema = z.object({ type: z.enum(LORE_TYPES), variants: z.array(z.string().min(1)).min(1) }).strict();
-export const ContentPackSchema = z.object({ id, version: label, title: label, biomes: z.array(BiomeDefinitionSchema).length(6), items: z.array(ItemDefinitionSchema), markers: z.array(MarkerDefinitionSchema), events: z.array(EventTemplateSchema).min(1), confessionals: z.array(ConfessionalTemplateSchema), loreCallbacks: z.array(LoreCallbackSchema).optional(), arenaRoutes: z.literal('seeded').optional() }).strict().superRefine((pack, ctx) => {
+/** Optional engine behaviour switches for a content pack. Every field defaults to off / 'weighted',
+ * which is how packs behaved before these settings existed, so older packs and replays parse unchanged.
+ * - openingBudget: sample a bloodbath casualty budget, stage a limited opening weapon pool, and keep
+ *   ordinary assignment from choosing eliminations or weapon pickups during the opening.
+ * - pacingPressure: raise lethal-outcome pressure as the cast narrows and the game approaches its limit.
+ * - combatSelection: 'weighted' uses template weights (preferring unused wording); 'varied' also balances
+ *   combat methods and situations across the season and varies finale weapons.
+ * - finaleAlternates: when the chosen finale anchor cannot be bound, try other living players as anchor. */
+export const EngineSettingsSchema = z.object({
+  openingBudget: z.boolean().optional(),
+  pacingPressure: z.boolean().optional(),
+  combatSelection: z.enum(['weighted', 'varied']).optional(),
+  finaleAlternates: z.boolean().optional(),
+}).strict();
+export const ContentPackSchema = z.object({ id, version: label, title: label, biomes: z.array(BiomeDefinitionSchema).length(6), items: z.array(ItemDefinitionSchema), markers: z.array(MarkerDefinitionSchema), events: z.array(EventTemplateSchema).min(1), confessionals: z.array(ConfessionalTemplateSchema), loreCallbacks: z.array(LoreCallbackSchema).optional(), arenaRoutes: z.literal('seeded').optional(), engine: EngineSettingsSchema.optional() }).strict().superRefine((pack, ctx) => {
   const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
   if (new Set(pack.loreCallbacks?.map(c => c.type)).size !== (pack.loreCallbacks?.length ?? 0)) issue(['loreCallbacks'], 'Historical callback types must be unique.');
   pack.loreCallbacks?.forEach((callback, i) => callback.variants.forEach((text, j) => {
@@ -411,6 +425,7 @@ export type Condition = z.infer<typeof ConditionSchema>;
 export type Effect = z.infer<typeof EffectSchema>;
 export type EventTemplate = z.infer<typeof EventTemplateSchema>;
 export type ConfessionalTemplate = z.infer<typeof ConfessionalTemplateSchema>;
+export type EngineSettings = z.infer<typeof EngineSettingsSchema>;
 export type ContentPack = z.infer<typeof ContentPackSchema>;
 export type PlayerState = z.infer<typeof PlayerStateSchema>;
 export type ItemInstance = z.infer<typeof ItemInstanceSchema>;
