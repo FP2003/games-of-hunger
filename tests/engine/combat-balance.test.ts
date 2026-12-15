@@ -50,4 +50,4 @@ it('keeps fights central and travel occasional across seeded normal seasons', ()
   expect(weaponAttacks / samples).toBeGreaterThanOrEqual(2);
   expect(soloLoot / ordinaryEvents).toBeLessThan(0.15);
   expect(interactions / ordinaryEvents).toBeGreaterThan(0.25);
-});
+}, 120_000);

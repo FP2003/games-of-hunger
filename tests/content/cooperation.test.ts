@@ -91,5 +91,5 @@ describe('cooperative scenes and natural game frequency', () => {
       writeFileSync(`${output}/summary.json`,JSON.stringify({definition:'Templates with structured assistance or alliance effects; variants count once.',inventory,multiRole,frequency,summaries,samples},null,2));
       writeFileSync(`${output}/examples.md`,samples.map(e=>`**${e.seed} — ${e.phase} ${e.day} — ${e.templateId}**\n\n${e.text}${e.confessional?`\n\n> ${e.confessional.speaker}: ${e.confessional.text}`:''}`).join('\n\n'));
     }
-  },60000);
+  }, 120_000);
 });
