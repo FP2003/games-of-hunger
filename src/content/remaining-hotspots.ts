@@ -1,41 +1,14 @@
 import type { BiomeId } from '../domain';
 import { regionalHotspotWording } from './regional-hotspots';
 import { itemSocialHotspotWording } from './item-social-hotspots';
+import { woundCareWording } from './wound-care';
 
 /** Complete alternatives, applied by the same final content transform as round 1.
  * No setup wrappers: locations, actions and consequences form one authored scene.
  * Clothing and fixed scenery do not create, consume or transfer inventory. */
-export const remainingHotspotWording: Record<string, readonly string[]> = { ...regionalHotspotWording, ...itemSocialHotspotWording };
-
-const selfTreatmentAtBench: Record<string, string> = {
-  thigh: '{actor.name} sits sideways on an abandoned bench in {biome}, keeping the earlier thigh wound within reach. A strip torn from a hem holds folded cloth against the leg until the thigh stops bleeding.',
-  shoulder: 'An abandoned bench in {biome} lets {actor.name} brace the injured shoulder against its high back. Holding a folded sleeve in place while the binding is secured stops the shoulder wound from bleeding.',
-  side: '{actor.name} settles carefully at the end of a bench in {biome} to reach the earlier side wound without twisting. Cloth folded from a loose hem is held firmly against the side until fresh blood stops reaching it.',
-};
+export const remainingHotspotWording: Record<string, readonly string[]> = { ...regionalHotspotWording, ...itemSocialHotspotWording, ...woundCareWording };
 
 for (const site of ['thigh', 'shoulder', 'side']) {
-  remainingHotspotWording[`wound-${site}-bandage`] = [
-    `{actor.name} wedges into an inspection alcove in {biome}, using its narrow walls to stay upright while pressing folded cloth against the earlier ${site} wound. The bleeding has stopped by the time {actor.name} can stand without the wall.`,
-    selfTreatmentAtBench[site],
-    `{actor.name} shelters beneath an overturned panel in {biome}. With the entrance in view, {actor.name} holds a cloth pad firmly over the earlier ${site} wound until the bleeding stops. Then it is safe to leave.`,
-    `At a polished marker plate in {biome}, {actor.name} uses the reflection to inspect the earlier ${site} wound. A poorly placed cloth binding is adjusted; the renewed pressure finally stops the bleeding.`,
-    `{actor.name} finds a broad, level step in {biome} and lies still to deal with the bleeding ${site}. The first cloth fold slips, so {actor.name} starts again and holds it in place until blood no longer seeps through.`,
-    `Beneath a fixed camera in {biome}, {actor.name} ignores the lens and concentrates on the earlier ${site} injury. A sleeve becomes a pressure pad; after a long, uncomfortable wait, the wound has stopped bleeding.`,
-    `{actor.name} rests against a solid barrier in {biome}, keeping the earlier ${site} wound covered with a folded section of clothing. The bleeding stops while {actor.name} remains braced there, and the cloth is secured before getting up.`,
-    `A loose clothing seam gives {actor.name} enough fabric to bind the bleeding ${site} in {biome}. Seated with both approaches visible, {actor.name} reties the dressing until it holds pressure and the bleeding ceases.`,
-    `{actor.name} crawls behind an empty reel in {biome} and spends the next stretch treating the earlier ${site} wound. Pressing cloth in place takes all of {actor.possessive} attention, but the bleeding stops before the hiding place is left.`,
-  ];
-  remainingHotspotWording[`wound-${site}-assistance`] = [
-    `{actor.name} helps {target.name} sit on a low step in {biome} to reach the earlier ${site} wound. {target.name} holds a cloth pad steady while {actor.name} secures it; together they stop the bleeding before trying to stand.`,
-    `An awkward knot has left {target.name}'s earlier ${site} injury bleeding in {biome}. {actor.name} works the knot loose and corrects the dressing while {target.name} leans against a post; no fresh blood reaches the outer fold afterward.`,
-    `{actor.name} holds a hanging screen aside in {biome} so {target.name} can see the bleeding ${site} clearly. Following {target.possessive} directions, {actor.name} folds a pressure pad from clothing and holds it until the bleeding stops.`,
-    `At an empty sorting table in {biome}, {actor.name} clears the space for {target.name} to rest the injured ${site}. A cloth dressing and patient pressure stop the bleeding before either moves away from the table.`,
-    `{target.name} cannot keep the dressing on the earlier ${site} wound from slipping in {biome}. {actor.name} supports the loose end while {target.name} tightens the binding, then checks that the bleeding really has stopped.`,
-    `{actor.name} guides {target.name} into the lee of a fixed panel in {biome}, where the earlier ${site} wound can be treated without struggling against flapping clothing. The two finish a secure dressing, and the bleeding ceases.`,
-    `Beside a narrow passage in {biome}, {actor.name} takes over pressure on {target.name}'s bleeding ${site} so {target.name} can prepare a cloth strip. They exchange places once more to tie it; the finished binding stops the bleeding.`,
-    `{actor.name} notices blood working through {target.name}'s improvised ${site} dressing in {biome}. Rather than hurry on, {actor.name} stays to help reinforce it, waiting with {target.name} until the fresh seepage stops.`,
-    `A level platform in {biome} lets {target.name} settle without pulling at the earlier ${site} wound. {actor.name} adjusts the cloth binding and keeps a steady hand on the pad until {target.name} can take over without renewed bleeding.`,
-  ];
   remainingHotspotWording[`wound-${site}-pursuit`] = [
     `With the earlier ${site} wound still bleeding in {biome}, {actor.name} cannot outrun {target.name}. Instead, {actor.name} ducks beneath a fixed counter and draws both feet out of view as {target.name} searches past it.`,
     `{actor.name} hears {target.name} coming along a narrow lane in {biome}. Protecting the bleeding ${site}, {actor.name} eases behind a hanging screen and remains motionless until the search moves on.`,
