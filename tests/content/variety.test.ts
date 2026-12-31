@@ -1,4 +1,6 @@
 import { momentInterviews } from '../../src/content/moment-interviews';
+import { sceneInterviews } from '../../src/content/scene-interviews';
+import { exitInterviews } from '../../src/content/exit-interviews';
 import { weaponFinaleScenes, weaponInjuryScenes } from '../../src/content/weapons';
 import { kneeFollowups } from '../../src/content/encounters';
 import { relationshipInterviews } from '../../src/content/relationship-interviews';
@@ -59,7 +61,7 @@ describe('authored scene variety', () => {
     const expandedScenes = defaultContentPack.events.filter(usesContextCatalogue);
     expect(Object.keys(additionalSceneContexts).filter(id => !retiredDefaultEventIds.has(id)).sort()).toEqual(expandedScenes.map(t => t.id).sort());
     const retiredInterviews = new Set(['interview-loyal-14', 'interview-loyal-15', 'interview-open-4', 'interview-reckless-10', 'interview-loyal-17', 'interview-sneaky-24', 'interview-dramatic-31', 'interview-cautious-38', 'interview-resourceful-45']);
-    expect([...Object.keys(additionalConfessionalWording).filter(id => !retiredInterviews.has(id)), ...eventInterviews.map(t => t.id), ...expandedTraitInterviews.map(t => t.id), ...quirkInterviews.map(t => t.id), ...relationshipInterviews.map(t => t.id), ...momentInterviews(defaultContentPack.events).map(t => t.id)].sort()).toEqual(defaultContentPack.confessionals.map(t => t.id).sort());
+    expect([...Object.keys(additionalConfessionalWording).filter(id => !retiredInterviews.has(id)), ...eventInterviews.map(t => t.id), ...expandedTraitInterviews.map(t => t.id), ...quirkInterviews.map(t => t.id), ...relationshipInterviews.map(t => t.id), ...[...momentInterviews(defaultContentPack.events), ...sceneInterviews(defaultContentPack.events), ...exitInterviews(defaultContentPack.events)].map(t => t.id)].sort()).toEqual(defaultContentPack.confessionals.map(t => t.id).sort());
     for (const template of expandedScenes) {
       const authoredContexts = additionalSceneContexts[template.id];
       expect(authoredContexts, template.id).toHaveLength(8);
@@ -110,7 +112,7 @@ describe('authored scene variety', () => {
   it('retains expanded scene and interview variety alongside eight authored regional encounters', () => {
     const scenes = defaultContentPack.events.filter(t => ![...groupCooperation, ...expandedTraitScenes, ...quirkScenes].some(group => group.id === t.id) && (/-life-(?:[1-9]|1[0-5])$/.test(t.id) || t.id.startsWith('night-') || t.category === 'social'));
     expect(scenes.length).toBeGreaterThanOrEqual(146);
-    for (const template of [...scenes, ...defaultContentPack.confessionals.filter(t => ![...eventInterviews, ...expandedTraitInterviews, ...quirkInterviews, ...relationshipInterviews, ...momentInterviews(defaultContentPack.events)].some(extra => extra.id === t.id))]) {
+    for (const template of [...scenes, ...defaultContentPack.confessionals.filter(t => ![...eventInterviews, ...expandedTraitInterviews, ...quirkInterviews, ...relationshipInterviews, ...momentInterviews(defaultContentPack.events), ...sceneInterviews(defaultContentPack.events), ...exitInterviews(defaultContentPack.events)].some(extra => extra.id === t.id))]) {
       const expected = hotspotWording[template.id]?.length ?? (shortTravelWording[template.id] ? 7 : isRegionalEncounter(template.id) ? 8 : (scenes.some(scene => scene.id === template.id) ? 3 + (actionWording[template.id]?.length ?? 0) : 7) + (extraGenericWording[template.id]?.length ?? 0));
       const minimum = 'lootSource' in template && rewrittenCache(template) ? 4 : expected;
       expect(template.variants.length, template.id).toBeGreaterThanOrEqual(minimum);

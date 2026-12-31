@@ -43,7 +43,7 @@ describe('release content inventory and references', () => {
   });
   it('ships plain supply labels and keeps mirror wording out of the default scenes', () => {
     const labels = new Map(defaultContentPack.items.map(item => [item.id, item.name]));
-    expect(['blanket', 'ration', 'fire-starter', 'lantern'].map(id => labels.get(id))).toEqual(['camp supply', 'rations', 'fire starter', 'lantern']);
+    expect(['blanket', 'ration', 'fire-starter', 'lantern'].map(id => labels.get(id))).toEqual(['blanket', 'rations', 'fire starter', 'lantern']);
     expect(labels.has('scrap')).toBe(false);
     expect(defaultContentPack.events.flatMap(event => event.variants).some(text => /signal mirror|oil lantern/i.test(text))).toBe(false);
   });
@@ -186,7 +186,7 @@ describe('pure, truthful narrative', () => {
   it('reads movement destination from the committed post-state', () => {
     const input = context(defaultContentPack.events.find(e => e.id === 'travel-roam-forest')!);
     input.after.players[0].biome = 'swamp';
-    expect(renderEvent(input).text).toContain('The Swamp');
+    expect(renderEvent(input).text).toContain('the Swamp');
     expect(input.before.players[0].biome).toBe('forest');
   });
   it('does not mutate inputs and provides no invented history', () => {

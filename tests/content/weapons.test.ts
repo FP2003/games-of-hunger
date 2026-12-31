@@ -1,3 +1,4 @@
+import { pickupWording } from '../../src/content/pickup-wording';
 import { describe, expect, it } from 'vitest';
 import { defaultContentPack } from '../../src/content';
 import { actionWording } from '../../src/content/action-wording';
@@ -50,10 +51,11 @@ describe('weapon and trap outcomes', () => {
     }
   });
 
-  it('provides five short variants for expanded weapon misses and kills, and three for other base scenes', () => {
+  it('provides five short variants for expanded weapon misses and kills, a shared pool for pickups, and three for other base scenes', () => {
     const rewritten = new Set(additionalWeapons.flatMap(({ id }) => [`weapon-${id}-missed`, `weapon-${id}-fatal`]));
     for (const template of [...weaponScenes, ...weaponTrapScenes, ...weaponExchangeScenes]) {
-      const expected = rewritten.has(template.id) ? 5 : 3;
+      const pickup = template.id.endsWith('-opening') ? pickupWording('weapon-opening', 'x').variants.length : template.id.endsWith('-find') ? pickupWording('find', 'x').variants.length : 0;
+      const expected = pickup || (rewritten.has(template.id) ? 5 : 3);
       expect(template.variants, template.id).toHaveLength(expected);
       expect(new Set(template.variants).size, template.id).toBe(expected);
       if (rewritten.has(template.id)) {
