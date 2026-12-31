@@ -90,7 +90,7 @@ export const ConditionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('biome'), role, biomes: z.array(BiomeIdSchema).min(1) }).strict(),
   z.object({ kind: z.literal('trait'), role, trait: TraitSchema }).strict(),
   z.object({ kind: z.literal('item'), role, definitionId: id.optional(), tag: id.optional(), exists: z.boolean().optional(), minCount: z.number().int().positive().optional() }).strict(),
-  z.object({ kind: z.literal('relationship'), from: role, to: role, minTrust: z.number().min(-100).max(100).optional(), maxTrust: z.number().min(-100).max(100).optional(), minGrudge: z.number().min(0).max(100).optional() }).strict(),
+  z.object({ kind: z.literal('relationship'), from: role, to: role, minTrust: z.number().min(-100).max(100).optional(), maxTrust: z.number().min(-100).max(100).optional(), minGrudge: z.number().min(0).max(100).optional(), maxGrudge: z.number().min(0).max(100).optional() }).strict(),
   z.object({ kind: z.literal('marker'), role, marker: id, exists: z.boolean(), value: z.union([z.boolean(), z.number(), z.string()]).optional() }).strict(),
   z.object({ kind: z.literal('survivors'), min: z.number().int().min(2), max: z.number().int().min(2).optional() }).strict(),
   z.object({ kind: z.literal('nemesis'), from: role, to: role }).strict(),

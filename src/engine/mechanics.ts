@@ -325,7 +325,8 @@ function conditionsPass(
         const r = state.relationships.find(r => r.from === bindings[c.from] && r.to === bindings[c.to]) ?? { trust: 0, grudge: 0 };
         return (c.minTrust === undefined || r.trust >= c.minTrust)
           && (c.maxTrust === undefined || r.trust <= c.maxTrust)
-          && (c.minGrudge === undefined || r.grudge >= c.minGrudge);
+          && (c.minGrudge === undefined || r.grudge >= c.minGrudge)
+          && (c.maxGrudge === undefined || r.grudge <= c.maxGrudge);
       }
       case 'marker': {
         if (!p) return false;
