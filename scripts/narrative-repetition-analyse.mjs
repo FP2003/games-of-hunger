@@ -13,12 +13,14 @@ const dir = resolve(args[args.indexOf('--in') + 1] && args.includes('--in') ? ar
 
 // ---------- content metadata ----------
 const entry = join(tmpdir(), `survival-repetition-meta-${process.pid}.ts`);
-writeFileSync(entry, `export { defaultContentPack } from ${JSON.stringify(resolve('src/content/index.ts').replaceAll('\\', '/'))};`, { flag: 'wx' });
-let pack;
+writeFileSync(entry, `export { defaultContentPack } from ${JSON.stringify(resolve('src/content/index.ts').replaceAll('\\', '/'))};
+export { grudgeWording } from ${JSON.stringify(resolve('src/content/grudge-wording.ts').replaceAll('\\', '/'))};`, { flag: 'wx' });
+let pack, grudgeLines;
 try {
   const built = await build({ configFile: false, logLevel: 'silent', build: { write: false, minify: false, lib: { entry, formats: ['es'] } } });
   const code = (Array.isArray(built) ? built[0] : built).output.find(c => c.type === 'chunk' && c.isEntry).code;
-  pack = (await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))).defaultContentPack;
+  const app = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  pack = app.defaultContentPack; grudgeLines = Object.values(app.grudgeWording).flat();
 } finally { unlinkSync(entry); }
 const tmeta = new Map(pack.events.map(t => [t.id, t]));
 const cmeta = new Map(pack.confessionals.map(c => [c.id, c]));
@@ -72,7 +74,7 @@ const BIOMEWORDS = {
 const ATHLETIC = /\b(sprints?|sprinting|leaps?|leaping|vaults?|vaulting|climbs?|climbing|dashes|dashing|races|racing|scrambles up|jumps?|jumping|bounds)\b/;
 const INJURYWORDS = /\b(limp|limps|limping|ankle|wound|wounded|bleed|bleeding|bandage|injur\w*|hurt|stitches|blood|favouring|favoring)\b/;
 const CALLBACK = [
-  ['grudge-callback', /(swears to get even|will not let it go|turns on .* for killing an ally|promises not to forget it|the grudge is set)/],
+  ['grudge-callback', new RegExp(`(${grudgeLines.map(line => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(?:ally|griever|killer)\\\}/g, '.+?')).join('|')})`)],
   ['revenge-callback', /settles a score with .* from an earlier season/],
   ['tin-callback', /As the Whispering Tin changes hands/],
   ['death-site-callback', /(died earlier has now claimed|has died at that same spot|adds another name to|is its next victim|is the scene of a death|share the same place:|at the very spot where)/],
