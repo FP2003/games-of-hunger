@@ -412,7 +412,7 @@ const confessionals: ConfessionalTemplate[] = reactions.map(([trait, triggers, v
 ].forEach(([trigger, text], i) => confessionals.push({ id: `interview-open-${i + 1}`, traits: [], tones: [...allTones], triggers: [trigger as FactType], speaker: trigger === 'elimination' ? 'eliminated' : 'any', variants: [text], cooldown: 8 }));
 
 const baseContentPack: ContentPack = ContentPackSchema.parse({
-  id: 'wild-broadcast', version: '1.56.0', title: 'The Wild Broadcast', ...defaultArena,
+  id: 'wild-broadcast', version: '1.57.0', title: 'The Wild Broadcast', ...defaultArena,
   engine: { openingBudget: true, pacingPressure: true, combatSelection: 'varied', finaleAlternates: true }, items, loreCallbacks: pastSeasonCallbacks,
   markers: [
     { id: 'podium-resupply-collected', type: 'boolean', lifetime: 'season', description: 'This tribute collected supplies from the Center Podium delivery.' },
