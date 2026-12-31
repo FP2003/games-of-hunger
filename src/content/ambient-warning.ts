@@ -27,7 +27,7 @@ export const ambientWarnings: Record<Exclude<BiomeId, 'ruins'>, Record<WarningSt
   forest: {
     'weather-warning': [
       'Gusts are starting to move the canopy, and loose branches creak overhead.',
-      'The forest is getting louder as the wind builds toward nightfall.',
+      'The forest is getting louder as the wind builds.',
       'Dead leaves skitter along the trail ahead of the coming gusts.',
       'Tall trunks groan in the rising wind.',
     ],
