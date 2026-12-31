@@ -1,6 +1,7 @@
 import type { BiomeId, ConfessionalSelection, ConfessionalInput, EventNarrativeInput, NarrativeAdapter, PlayerDefinition, RandomSource } from '../domain';
 import { deathSiteCallback } from './site-memory';
 import { pastSeasonCallback } from './lore';
+import { grudgeReactions } from './grudge';
 import { injuryAware } from './injury';
 import { ambientWarning } from './ambient';
 import { weaponCoverWording } from '../content/weapon-cover';
@@ -127,16 +128,7 @@ export function renderEvent(input: EventNarrativeInput): { text: string; wording
   const siteCallback = deathSiteCallback(input);
   if (siteCallback) text += ` ${siteCallback}`;
   const name = (id: string | undefined) => input.cast.players.find(p => p.id === id)?.name;
-  for (const fact of input.facts.filter(f => f.type === 'grudge')) {
-    const ally = name(fact.allyId), griever = name(fact.actorId), killer = name(fact.targetId);
-    if (ally && griever && killer) text += ` ${input.random.pick([
-      `After ${ally} is killed, ${griever} blames ${killer} and swears to get even.`,
-      `${griever} hears that ${killer} killed ${ally}. ${griever} will not let it go.`,
-      `News of ${ally}'s death reaches ${griever}, who turns on ${killer} for killing an ally.`,
-      `${griever} learns that ${killer} killed ${ally} and promises not to forget it.`,
-      `When ${griever} hears that ${killer} killed ${ally}, the grudge is set.`,
-    ])}`;
-  }
+  for (const reaction of grudgeReactions(input)) text += ` ${reaction}`;
   for (const fact of input.facts.filter(f => f.type === 'revenge' && f.sourceRunId)) {
     const actor = name(fact.actorId), target = name(fact.targetId);
     if (actor && target) text += ` For ${actor}, this settles a score with ${target} from an earlier season.`;
