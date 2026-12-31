@@ -8,6 +8,8 @@ const cacheContents: readonly (readonly [string, number])[] = [
   ...weaponLootWeights(30, 1),
 ];
 const weapons = lootWeaponIdSet;
+/** One scene family per bloodbath kill, whatever it loots: the narrator counts the family, not each paraphrase, so a second kill in a run changes choreography. */
+const bloodbathFamilies: Record<string, string> = { 'opening-bloodbath-1': 'opening-bloodbath-crate', 'opening-bloodbath-2': 'opening-bloodbath-tool-rack', 'opening-bloodbath-3': 'opening-bloodbath-water-tank' };
 
 /** Split a pickup's existing weight budget across real, separately recorded loot. */
 export function withLootVariety(template: EventTemplate): EventTemplate[] {
@@ -27,6 +29,7 @@ export function withLootVariety(template: EventTemplate): EventTemplate[] {
       ...template.conditions.filter(c => !(c.kind === 'item' && c.role === creation.role && c.definitionId === creation.definitionId && c.exists === false)),
       { kind: 'item' as const, role: creation.role, ...(weapons.has(definitionId) || rareExplosiveIds.has(definitionId) ? { tag: 'weapon' } : { definitionId }), exists: false },
     ],
+    ...(openingFight ? { variantSituations: template.variants.map(() => bloodbathFamilies[template.id]) } : {}),
     variants: openingFight ? template.variants.map(text => text.replaceAll('food crate', 'supply crate').replaceAll('food supplies', 'supplies')) : [
       '{actor.name} checks a closed supply locker in {biome} and takes {item} from inside.',
       'A partly buried supply pack in {biome} still holds {item}. {actor.name} retrieves it and closes the empty pack.',

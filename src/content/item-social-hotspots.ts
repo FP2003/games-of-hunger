@@ -1,3 +1,5 @@
+import { deriveArticle } from '../domain/grammar';
+
 export const itemSocialHotspotWording: Record<string, readonly string[]> = {
   'water-truce': [
     '{actor.name} and {target.name} meet at a cracked water spout in {biome}. One holds its loose outlet steady while the other drinks from cupped hands, then they swap places without trying to take control.',
@@ -73,7 +75,7 @@ const discoveries = [
   '{actor.name} spots a hinge where two panels should meet in {biome}. The small inspection pocket behind it contains {item}, which {actor.name} claims.',
   'A patch of undisturbed wrapping stands out beside a route post in {biome}. {actor.name} checks the hollow below and finds {item} to carry away.',
   '{actor.name} follows a fresh scrape to the base of a marker in {biome}. A loose cover conceals {item}; {actor.name} lifts it out and keeps it.',
-  'At an abandoned sorting stand in {biome}, {actor.name} notices one drawer sitting slightly proud. {item} is caught behind its false bottom, and {actor.name} frees it.',
+  'At an abandoned sorting stand in {biome}, {actor.name} notices one drawer sitting slightly proud. Behind its false bottom, {actor.name} finds {item} caught in the frame and works the catch loose.',
   '{actor.name} hears something shift inside an otherwise empty housing in {biome}. A careful look through its rear opening reveals {item}, now within reach to collect.',
   'A short length of packing cord protrudes from beneath a ledge in {biome}. {actor.name} follows it to {item} tucked behind the support and takes the find.',
   '{actor.name} notices the dust breaks around a removable access plate in {biome}. Behind it sits {item}; the find joins {actor.possessive} possessions.',
@@ -97,32 +99,9 @@ const thefts = [
   'A loose panel momentarily separates {actor.name} from {target.name} in {biome}. {actor.name} takes {item} through the gap below, but {target.name} looks around its edge before the theft is hidden.',
   'The rail shifts under {target.name} in {biome}. {target.name} drops the {item} to grab a post. {actor.name} scoops it up and runs. {target.name} sees who took it.',
 ];
-const weaponStorage: Record<string, readonly string[]> = {
-  bow: ['a shelf with a hook for a bow', 'a bench for stringing bows', 'a long padded tube', 'the back of an archery target', 'a wooden bow rack', 'a quiver stand', 'a canvas bow case', 'a rack for bow sights', 'a raised archery platform'],
-  knife: ['a sheath drawer', 'a tool drawer', 'a narrow padded box', 'a row of apron hooks', 'a leather knife roll', 'a spot beside a sharpening stone', 'a folded cloth', 'a display rack', 'a small work stand'],
-  spear: ['a long rack', 'a workbench', 'a long carrying case', 'a practice dummy', 'a tall stand', 'a spearhead holder', 'a canvas bundle', 'a wall hook', 'a raised platform'],
-  axe: ['an axe cabinet', 'a workbench', 'a padded box', 'a chopping block', 'a tool stand', 'a rack of handles', 'a canvas cover', 'a wall hook', 'a work platform'],
-  club: ['a weapon rack', 'a workbench', 'a long carrying tube', 'a battered practice pad', 'a wooden stand', 'a spare grip', 'a cloth roll', 'a wall hook', 'a raised platform'],
-  crossbow: ['a shelf', 'a workbench', 'a padded chest', 'a target frame', 'a wooden stand', 'a rack of bolts', 'a padded cover', 'a wall hook', 'a raised platform'],
-  machete: ['a long sheath', 'a workbench', 'a strong carrying case', 'a practice target', 'a tool rack', 'a rack of handles', 'a waxed cloth', 'a wall hook', 'a raised platform'],
-  mace: ['a padded mace stand', 'a workbench', 'a strong carrying box', 'a dented practice dummy', 'a heavy weapon stand', 'a spare grip', 'a thick padded cover', 'a wall hook', 'a raised platform'],
-};
-for (const weapon of Object.keys(weaponStorage)) {
+// Discovery wording for weapon finds is shared with the other pickups; see pickup-wording.ts.
+for (const weapon of ['bow', 'knife', 'spear', 'axe', 'club', 'crossbow', 'machete', 'mace']) {
   const variants = [...thefts];
-  variants[0] = variants[0].replace('a turnstile', `a ${weapon}-rack divider`);
+  variants[0] = variants[0].replace('a turnstile', `${deriveArticle(weapon)} ${weapon}-rack divider`);
   itemSocialHotspotWording[`weapon-${weapon}-stolen`] = variants;
-  const s = weaponStorage[weapon];
-  // Each weapon gets its own physical storage contexts. Sharing one nine-line
-  // discovery bag across all equipment would exhaust it during larger games.
-  itemSocialHotspotWording[`weapon-${weapon}-find`] = [
-    `{actor.name} uncovers {item} in ${s[0]} in {biome} and takes it.`,
-    `At ${s[1]} in {biome}, {actor.name} finds {item} and takes it.`,
-    `{actor.name} finds {item} in ${s[2]} in {biome}.`,
-    `{actor.name} spots {item} behind a torn panel near ${s[3]} in {biome} and takes it.`,
-    `{actor.name} finds {item} at ${s[4]} in {biome}.`,
-    `{actor.name} finds {item} behind a tray at ${s[5]} in {biome}.`,
-    `An equipment tag leads {actor.name} to {item} inside ${s[6]} in {biome}; {actor.name} takes it.`,
-    `{actor.name} loosens a transport tie at ${s[7]} in {biome} and claims {item}.`,
-    `{actor.name} opens a catch beneath ${s[8]} in {biome} and retrieves {item}.`,
-  ];
 }
