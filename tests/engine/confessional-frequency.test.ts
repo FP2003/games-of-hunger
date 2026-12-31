@@ -57,7 +57,8 @@ describe('confessional pacing', () => {
     const ideas = enabled.events.flatMap(event => {
       if (!event.confessional) return [];
       const template = setup.content.confessionals.find(t => t.id === event.confessional!.templateId)!;
-      return [template.idea ?? template.id];
+      // Cause-of-death exit interviews carry no idea: a cause can recur in a run, with a fresh line each time (per-run text dedupe).
+      return template.id.startsWith('interview-exit-') ? [] : [template.idea ?? template.id];
     });
     expect(new Set(ideas).size).toBe(ideas.length);
   });
