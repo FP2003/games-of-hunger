@@ -42,6 +42,8 @@ Text must only describe committed effects. A transfer can select any eligible he
 
 Keep sentences short and plain: no authored sentence may exceed 25 words, counting a placeholder as one word. Prefer two sentences over a semicolon. `tests/content/readability.test.ts` enforces this for events, interviews and grudge reactions.
 
+Write the full item name in templates. The narrator varies phrases listed in `src/domain/item-names.ts` after their first mention in a game; add a family there when a multi-word name starts to repeat. Every form must mean the same thing and belong to one family. Wound care scenes live in `src/content/wound-care.ts`, with separate situations for each wound site.
+
 Relationship conditions accept `minTrust`, `maxTrust`, `minGrudge` and `maxGrudge`. Reactions to a lost ally live in `src/content/grudge-wording.ts`; add lines to the pool that matches the circumstance, using only `{ally}`, `{griever}` and `{killer}`. Love and Hate scenes and interviews live in `src/content/love-hate.ts`.
 
 ## Engine settings

@@ -2,6 +2,14 @@
 
 Release notes for Games of Hunger, newest first. Existing saved replays keep their recorded story and outcomes after every change below; start a new game to see new content and mechanics. Dated audit reports are indexed in [docs/archive](docs/archive/README.md).
 
+## Engine 1.43.0 / content 1.57.0
+
+- **Item names.** The first mention in a game uses the full name; later ones rotate through short alternatives ("vial of wasp venom", "silver bow", "fire arrow"). The same applies to a few attack phrases and landmarks. The phrases live in `src/domain/item-names.ts`.
+- **Wound care.** Bandaging and helping now have separate scenes for the thigh, shoulder and side: 54 short scenes instead of nine per action with the body part swapped.
+- **Seized weapons.** Killing with a seized weapon has 13 new struggles, each with its own ending. All of them used to happen at "a barrier" and end with the same sentence.
+- **Shared scenes.** Solo and group versions of the same exit or night watch count as one scene, so a game uses up the others first. A finale attack also counts its ordinary version.
+- **Injury rewrites.** Shortened to the 25-word limit, which the readability test now checks, and reworded where the grammar was odd. A daytime forest warning no longer mentions nightfall.
+
 ## Engine 1.42.0 / content 1.56.0
 
 - **Love and Hate.** Eight new scenes (praise, sharing rations, taking sides, avoiding, petty arguments, refusing help, and sudden turns from love to hate and back) with seven wordings each, plus seven sets of interviews. A sudden turn really flips the relationship. Before this, the trait had two scenes that appeared about once in every 20 games.
