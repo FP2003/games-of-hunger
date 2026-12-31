@@ -3,6 +3,7 @@ import { defaultContentPack } from '../../src/content';
 import { DEFAULT_SETTINGS } from '../../src/domain';
 import { generateRun } from '../../src/engine';
 import { narrativeAdapter } from '../../src/narrative';
+import { phaseAnnouncements } from '../../src/narrative/broadcast';
 import { phaseEndCursor, phaseReport } from '../../src/ui/playback';
 
 function announcerFixture() {
@@ -32,7 +33,7 @@ for (const width of [1280, 390]) test(`announcer warnings are readable, saved an
   const cursor = phaseEndCursor(run, warningIndex);
   const announcements = phaseReport(run, cursor).events.filter(e => !Object.keys(e.bindings).length);
   await expect(page.locator('.arena-announcement')).toHaveCount(announcements.length);
-  await expect(page.locator('.announcement-tag').first()).toHaveText('Arena broadcast');
+  await expect(page.locator('.arena-announcement .announcement-tag').first()).toHaveText('Arena broadcast');
   await expect(page.locator('.arena-announcement .event-portraits')).toHaveCount(0);
   await expect(page.locator('.arena-announcement blockquote')).toHaveCount(0);
   await expect(page.locator('.arena-announcement .phase-event-body>p')).toHaveText(announcements.map(e => e.text));
@@ -60,4 +61,23 @@ for (const width of [1280, 390]) test(`announcer warnings are readable, saved an
     if (biome.id === closure.biome) await expect(row.locator('small')).toHaveText('Closed');
     else await expect(row.locator('small')).not.toContainText(regionName);
   }
+});
+
+test('phase announcements appear at the start of their phase, are labelled and save with progress', async ({ page }) => {
+  const announcement = phaseAnnouncements(run)[0];
+  expect(announcement).toBeDefined();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await expect(page.getByLabel('Season title', { exact: true })).toBeVisible();
+  // Open the replay at the start of the phase that carries the first announcement.
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'phase-announcement.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ kind: 'run', schemaVersion: 1, run, cursor: announcement.beforeSequence })) });
+  await expect(page.locator('.phase-announcement')).toHaveCount(0);
+  const nextStop = phaseEndCursor(run, announcement.beforeSequence);
+  if (phaseReport(run, announcement.beforeSequence).showFallen) await page.locator('.playback button.primary').click();
+  await page.locator('.playback button.primary').click();
+  await expect(page.locator('.broadcast')).toHaveAttribute('data-revealed', String(nextStop));
+  const expected = phaseAnnouncements(run).filter(a => a.beforeSequence === announcement.beforeSequence).map(a => a.text);
+  await expect(page.locator('section[aria-label="Announcer"] .phase-announcement .phase-event-body>p')).toHaveText(expected);
+  await expect(page.locator('.phase-announcement .announcement-tag').first()).toHaveText('Announcer');
+  await expect(page.locator('.arena-announcement')).toHaveCount(phaseReport(run, nextStop).events.filter(e => !Object.keys(e.bindings).length).length);
 });
