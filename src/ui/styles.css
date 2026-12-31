@@ -143,7 +143,7 @@ label.button{position:relative;overflow:hidden}label.button input[type=file]{dis
 .region-report h2 small{margin-left:auto;font:10px monospace;color:#c6d0ce}
 .phase-event{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff18}
 .phase-event:last-child{border-bottom:0}
-.phase-event.arena-announcement{border-left:2px solid var(--region-colour);padding:12px;margin:6px 0;background:#ffffff06}
+.phase-event.arena-announcement,.phase-announcement{border-left:2px solid var(--region-colour);padding:12px;margin:6px 0;background:#ffffff06}
 .announcement-tag{display:block;font:10px/1.6 monospace;letter-spacing:1px;text-transform:uppercase;color:#d3dfb8;margin-bottom:6px}
 .phase-event .event-portraits{display:flex;flex-wrap:wrap;gap:4px;margin:0;flex:0 0 68px;justify-content:flex-start}
 .phase-event .portrait{width:32px;height:32px;font-size:12px}
