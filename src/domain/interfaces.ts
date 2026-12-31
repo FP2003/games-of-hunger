@@ -24,6 +24,10 @@ export interface EventNarrativeInput {
   previousWording?: string;
   /** Per-run raw event wording counts, shared across template IDs and bindings. */
   wordingUses?: Readonly<Record<string, number>>;
+  /** Wording counts from earlier seasons, keyed like wordingUses. Breaks ties only; never read by scene selection. */
+  priorWordingUses?: Readonly<Record<string, number>>;
+  /** Raw interview wordings spoken in earlier seasons. */
+  priorConfessionals?: readonly string[];
   history?: readonly (Pick<EventRecord, 'sequence' | 'templateId' | 'biome' | 'facts'> & { text?: string })[];
 }
 export interface RenderedEvent { text: string; wording?: string }

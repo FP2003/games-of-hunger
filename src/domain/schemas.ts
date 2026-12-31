@@ -81,7 +81,7 @@ export type EditorDraft = z.infer<typeof EditorDraftSchema>;
 export type RemovedPlayer = z.infer<typeof RemovedPlayerSchema>;
 export const PhaseSchema = z.object({ kind: PhaseKindSchema, index: z.number().int().nonnegative(), day: z.number().int().nonnegative() }).strict();
 export const MarkerDefinitionSchema = z.object({ id, type: z.enum(['boolean', 'number', 'player']), lifetime: z.enum(['phase', 'season']), description: label }).strict();
-export const ItemDefinitionSchema = z.object({ id, name: label, description: z.string().max(1000), tags: z.array(id).default([]), curse: z.enum(['compass', 'bell', 'tin']).optional() }).strict();
+export const ItemDefinitionSchema = z.object({ id, name: label, description: z.string().max(1000), tags: z.array(id).default([]), article: z.enum(['a', 'an', 'some', '']).optional(), curse: z.enum(['compass', 'bell', 'tin']).optional() }).strict();
 export const BiomeDefinitionSchema = z.object({ id: BiomeIdSchema, name: label, description: z.string().max(1000), adjacent: z.array(BiomeIdSchema).min(1) }).strict();
 export const RoleSchema = z.object({ id, traits: z.array(TraitSchema).optional(), itemDefinitionId: id.optional() }).strict();
 const role = id;
@@ -123,7 +123,7 @@ export const EventTemplateSchema = z.object({
   combat: z.object({ attacker: role, method: CombatMethodSchema, weaponDefinitionId: id.optional(), variantMethods: z.array(CombatMethodSchema).optional(), useAuthoredWeight: z.literal(true).optional(), anonymousAttacker: z.literal(true).optional() }).strict().optional(),
   behaviors: z.array(z.object({ role, kind: z.enum(['forage', 'scout', 'conceal', 'safe-travel', 'guarded-opening', 'wait', 'company', 'theft', 'eat', 'risky-inspection']) }).strict()).optional(),
 }).strict();
-export const ConfessionalTemplateSchema = z.object({ id, traits: z.array(TraitSchema), tones: z.array(ToneSchema).min(1), triggers: z.array(FactTypeSchema).min(1), speaker: z.enum(['actor', 'target', 'any', 'eliminated']), idea: id.optional(), speakerRole: id.optional(), relationshipBasis: z.enum(['before', 'after']).optional(), variants: z.array(z.string().min(1).max(1000)).min(1), cooldown: z.number().int().nonnegative(), eventIds: z.array(id).min(1).optional(), relationship: z.object({ minTrust: z.number().int().min(-100).max(100).optional(), maxTrust: z.number().int().min(-100).max(100).optional(), minGrudge: z.number().int().min(0).max(100).optional(), maxGrudge: z.number().int().min(0).max(100).optional() }).strict().optional() }).strict();
+export const ConfessionalTemplateSchema = z.object({ id, traits: z.array(TraitSchema), tones: z.array(ToneSchema).min(1), triggers: z.array(FactTypeSchema).min(1), speaker: z.enum(['actor', 'target', 'any', 'eliminated']), idea: id.optional(), speakerRole: id.optional(), relationshipBasis: z.enum(['before', 'after']).optional(), variants: z.array(z.string().min(1).max(1000)).min(1), cooldown: z.number().int().nonnegative(), eventIds: z.array(id).min(1).optional(), finalKill: z.literal(true).optional(), relationship: z.object({ minTrust: z.number().int().min(-100).max(100).optional(), maxTrust: z.number().int().min(-100).max(100).optional(), minGrudge: z.number().int().min(0).max(100).optional(), maxGrudge: z.number().int().min(0).max(100).optional() }).strict().optional() }).strict();
 export const LORE_TYPES = ['win', 'betrayal', 'revenge', 'transfer', 'nemesis', 'curse', 'theft', 'elimination', 'assistance', 'alliance', 'grudge', 'reconciliation'] as const;
 const LoreCallbackSchema = z.object({ type: z.enum(LORE_TYPES), variants: z.array(z.string().min(1)).min(1) }).strict();
 /** Optional engine behaviour switches for a content pack. Every field defaults to off / 'weighted',
@@ -219,7 +219,12 @@ export const RivalryEvidenceSchema = z.object({
   kind: z.enum(['betrayal', 'theft', 'grudge', 'reconciliation']),
 }).strict();
 export const LoreContextSchema = z.object({ facts: z.array(LoreFactSchema).max(12), rivalryEvidence: z.array(RivalryEvidenceSchema).max(27072).optional() }).strict();
-export const RunInputSchema = z.object({ cast: CastSchema, settings: GameSettingsSchema, content: ContentPackSchema, lore: LoreContextSchema }).strict();
+/** Raw wording the previous seasons already showed. Presentation only: the narrator reads it, mechanics never do. */
+export const NarrationMemorySchema = z.object({
+  wordings: z.record(z.string(), z.number().int().positive()).refine(counts => Object.keys(counts).length <= 20000, 'Too many remembered wordings.'),
+  confessionals: z.array(z.string()).max(5000),
+}).strict();
+export const RunInputSchema = z.object({ cast: CastSchema, settings: GameSettingsSchema, content: ContentPackSchema, lore: LoreContextSchema, narration: NarrationMemorySchema.optional() }).strict();
 const RecordedRunInputSchema = RunInputSchema.extend({ cast: StoredCastSchema });
 export const AwardSchema = z.object({ id, recipientIds: z.array(id).min(1), title: label, explanation: z.string(), eventSequences: z.array(z.number().int().nonnegative()) }).strict();
 export const PlacementSchema = z.object({ playerId: id, rank: z.number().int().min(1).max(48), eventSequence: z.number().int().nonnegative().nullable() }).strict();
@@ -390,7 +395,7 @@ export const RunRecordSchema = z.object({ id, engineVersion: id, input: Recorded
   });
 });
 export const PlaybackSaveSchema = z.object({ runId: id, cursor: z.number().int().nonnegative(), revision: z.number().int().nonnegative(), updatedAt: z.string() }).strict();
-export const SeasonEntrySchema = z.object({ runId: id, winnerId: id, castTitle: label, playerIds: z.array(id), completedAt: z.string(), lore: z.array(LoreFactSchema) }).strict();
+export const SeasonEntrySchema = z.object({ runId: id, winnerId: id, castTitle: label, playerIds: z.array(id), completedAt: z.string(), lore: z.array(LoreFactSchema), narration: NarrationMemorySchema.optional() }).strict();
 export const SeasonHistorySchema = z.object({ version: z.literal(1), seasons: z.array(SeasonEntrySchema) }).strict().superRefine((value, ctx) => { if (new Set(value.seasons.map(s => s.runId)).size !== value.seasons.length) ctx.addIssue({ code: 'custom', path: ['seasons'], message: 'Completed seasons must have unique run IDs.' }); });
 export const CastEnvelopeSchema = z.object({ kind: z.literal('cast'), schemaVersion: z.literal(1), cast: CastSchema }).strict();
 export const RunEnvelopeSchema = z.object({ kind: z.literal('run'), schemaVersion: z.literal(1), run: RunRecordSchema, cursor: z.number().int().nonnegative() }).strict().superRefine((v, ctx) => { if (v.cursor > v.run.events.length) ctx.addIssue({ code: 'custom', path: ['cursor'], message: 'Cursor exceeds the recorded event count.' }); });
@@ -436,6 +441,7 @@ export type EventRecord = z.infer<typeof EventRecordSchema>;
 export type LoreFact = z.infer<typeof LoreFactSchema>;
 export type RivalryEvidence = z.infer<typeof RivalryEvidenceSchema>;
 export type LoreContext = z.infer<typeof LoreContextSchema>;
+export type NarrationMemory = z.infer<typeof NarrationMemorySchema>;
 export type RunInput = z.infer<typeof RunInputSchema>;
 export type Award = z.infer<typeof AwardSchema>;
 export type Placement = z.infer<typeof PlacementSchema>;

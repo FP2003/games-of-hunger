@@ -1,6 +1,9 @@
 import type { EventTemplate } from './schemas';
 
 const encounterLabels: Record<string, string> = {
+  'opening-bloodbath-crate': 'Bloodbath: fight at the supply crate',
+  'opening-bloodbath-tool-rack': 'Bloodbath: fight at the tool rack',
+  'opening-bloodbath-water-tank': 'Bloodbath: fight at the water tank',
   'grapple-suffocation': 'Grapple ends in suffocation',
   'rations-search': 'A search for hidden rations turns fatal',
   'drainage-shaft-contest': 'Fight ends in a drainage shaft',
