@@ -21,6 +21,7 @@ import { environmentalItems, environmentalMarkers, environmentalScenes } from '.
 import { travelScenes } from './travel';
 import { extraEverydayScenes } from './everyday-scenes';
 import { expandedTraitInterviews, expandedTraitScenes } from './trait-expansion';
+import { loveHateInterviews, loveHateScenes } from './love-hate';
 import { openingPartyScenes, partyTravelScenes } from './party-travel';
 import { shortTravelWording, withShortTravel } from './short-travel';
 import { withHotspotVariety } from './hotspot-variety';
@@ -411,7 +412,7 @@ const confessionals: ConfessionalTemplate[] = reactions.map(([trait, triggers, v
 ].forEach(([trigger, text], i) => confessionals.push({ id: `interview-open-${i + 1}`, traits: [], tones: [...allTones], triggers: [trigger as FactType], speaker: trigger === 'elimination' ? 'eliminated' : 'any', variants: [text], cooldown: 8 }));
 
 const baseContentPack: ContentPack = ContentPackSchema.parse({
-  id: 'wild-broadcast', version: '1.55.0', title: 'The Wild Broadcast', ...defaultArena,
+  id: 'wild-broadcast', version: '1.56.0', title: 'The Wild Broadcast', ...defaultArena,
   engine: { openingBudget: true, pacingPressure: true, combatSelection: 'varied', finaleAlternates: true }, items, loreCallbacks: pastSeasonCallbacks,
   markers: [
     { id: 'podium-resupply-collected', type: 'boolean', lifetime: 'season', description: 'This tribute collected supplies from the Center Podium delivery.' },
@@ -422,7 +423,7 @@ const baseContentPack: ContentPack = ContentPackSchema.parse({
     { id: 'omen', type: 'number', lifetime: 'season', description: 'Progress decoding the trail warning, from one to three.' },
     ...woundMarkers, ...personalityMarkers, ...environmentalMarkers, ...sabotageMarkers, ...knockoutMarkers,
   ],
-  events: [...[...opening, ...openingEscapes, ...survival, ...survivalCloseCalls, ...sponsorships, ...social, ...crossings, ...conflict, ...injuryEncounters, ...contextualEncounters, ...hazard, ...finale, ...arenaScenes, ...multikillScenes, ...personalityScenes, ...nightScenes, ...weaponScenes, ...weaponTrapScenes, ...weaponExchangeScenes].map(withSceneVariety), ...weaponFinaleScenes, ...weaponInjuryScenes, ...extraSponsorGifts, ...resupply, ...groupCooperation, ...supplyUseScenes, ...siteAccidentScenes, ...kneeFollowups, ...environmentalScenes, ...arenaGearScenes, ...travelScenes, ...expandedTraitScenes, ...partyTravelScenes, ...openingPartyScenes, ...quirkScenes, ...intimidationScenes].map(withSupplyBalance).map(withDeathSite).map(withShortTravel).map(withHotspotVariety).map(withQuirkBehaviors).map(withCombatPacing).map(withCombatMethods).map(withCombatVariety).map(withLootSource).flatMap(withLootVariety).filter(scene => !/^(forest|swamp|mountains|desert|tundra|ruins)-life-6$/.test(scene.id)), confessionals: [...confessionals.map(withConfessionalVariety), ...eventInterviews, ...expandedTraitInterviews, ...quirkInterviews, ...relationshipInterviews].map(interview => ({ ...interview, triggers: interview.triggers.filter(trigger => trigger !== 'curse') })).filter(interview => interview.triggers.length > 0),
+  events: [...[...opening, ...openingEscapes, ...survival, ...survivalCloseCalls, ...sponsorships, ...social, ...crossings, ...conflict, ...injuryEncounters, ...contextualEncounters, ...hazard, ...finale, ...arenaScenes, ...multikillScenes, ...personalityScenes, ...nightScenes, ...weaponScenes, ...weaponTrapScenes, ...weaponExchangeScenes].map(withSceneVariety), ...weaponFinaleScenes, ...weaponInjuryScenes, ...extraSponsorGifts, ...resupply, ...groupCooperation, ...supplyUseScenes, ...siteAccidentScenes, ...kneeFollowups, ...environmentalScenes, ...arenaGearScenes, ...travelScenes, ...expandedTraitScenes, ...loveHateScenes, ...partyTravelScenes, ...openingPartyScenes, ...quirkScenes, ...intimidationScenes].map(withSupplyBalance).map(withDeathSite).map(withShortTravel).map(withHotspotVariety).map(withQuirkBehaviors).map(withCombatPacing).map(withCombatMethods).map(withCombatVariety).map(withLootSource).flatMap(withLootVariety).filter(scene => !/^(forest|swamp|mountains|desert|tundra|ruins)-life-6$/.test(scene.id)), confessionals: [...confessionals.map(withConfessionalVariety), ...eventInterviews, ...expandedTraitInterviews, ...quirkInterviews, ...relationshipInterviews].map(interview => ({ ...interview, triggers: interview.triggers.filter(trigger => trigger !== 'curse') })).filter(interview => interview.triggers.length > 0),
 });
 
 const allyFinale = event('final-ally-qualification', 'finale', '{actor.name} and {target.name} agree to settle the finale in a timed trial. {actor.name} brings the last checkpoint flag back before the horn. {target.name} is eliminated from the competition and leaves the arena.', [{ kind: 'eliminate', role: 'target' }], {
@@ -431,7 +432,7 @@ const allyFinale = event('final-ally-qualification', 'finale', '{actor.name} and
   conditions: [{ kind: 'survivors', min: 2, max: 2 }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 40 }, { kind: 'relationship', from: 'target', to: 'actor', minTrust: 40 }],
 });
 const broadcastEvents = [...baseContentPack.events, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...sabotageScenes, ...knockoutScenes, ...contextualFinales, allyFinale].map(withTransferPacing);
-export const defaultContentPack: ContentPack = ContentPackSchema.parse({ ...baseContentPack, events: broadcastEvents, confessionals: [...groundInterviewTopics(baseContentPack.confessionals, broadcastEvents), ...momentInterviews(broadcastEvents), ...sceneInterviews(broadcastEvents), ...exitInterviews(broadcastEvents)] });
+export const defaultContentPack: ContentPack = ContentPackSchema.parse({ ...baseContentPack, events: broadcastEvents, confessionals: [...groundInterviewTopics(baseContentPack.confessionals, broadcastEvents), ...momentInterviews(broadcastEvents), ...sceneInterviews(broadcastEvents), ...exitInterviews(broadcastEvents), ...loveHateInterviews] });
 
 /** Small integration/authoring pack. Production uses defaultContentPack. */
 export const starterContentPack: ContentPack = ContentPackSchema.parse({
