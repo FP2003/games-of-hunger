@@ -1,11 +1,11 @@
 export const nightWording: Record<string, [string, string]> = {
   'night-prepare-forest': [
     'Under a fallen trunk in {biome}, {actor.name} lays dry leaves for bedding and checks both ends for tracks. Branches hide the entrance as {actor.name} settles into the hollow.',
-    '{actor.name} checks for tracks at either end of a fallen trunk in {biome}, then beds down on dry leaves inside the hollow, screening the entrance with branches.',
+    '{actor.name} checks for tracks at either end of a fallen trunk in {biome}. {actor.name} beds down inside on dry leaves and covers the entrance with branches.',
   ],
   'night-prepare-swamp': [
     'On a tested patch of raised ground in {biome}, {actor.name} spreads reeds over the wet soil. Before resting, {actor.name} makes sure the way to the boardwalk remains above water.',
-    '{actor.name} checks some raised ground in {biome} and covers the damp earth with reeds, making sure the return route to the boardwalk clears the water before settling down.',
+    '{actor.name} checks some raised ground in {biome} and covers the damp earth with reeds. The way back to the boardwalk stays above the water.',
   ],
   'night-prepare-mountains': [
     'Below the exposed ridge in {biome}, {actor.name} finds a shallow recess and arranges loose stones into a low windbreak. A gap remains for a quick escape.',
@@ -13,7 +13,7 @@ export const nightWording: Record<string, [string, string]> = {
   ],
   'night-prepare-desert': [
     'Away from the open trail in {biome}, {actor.name} scrapes out a sleeping hollow behind a dune. Before the landmarks vanish into darkness, stones mark the way out.',
-    '{actor.name} prepares a hollow for sleep behind a dune off the open trail in {biome}, ringing the exit with stones while the landmarks are still visible.',
+    '{actor.name} prepares a hollow for sleep behind a dune in {biome}. A ring of stones marks the exit before the light goes.',
   ],
   'night-prepare-tundra': [
     'On the sheltered side of a snowbank in {biome}, {actor.name} digs a shallow sleeping hollow. Packed snow keeps the wind off its edges, while a gap leaves room to crawl out.',
@@ -32,7 +32,7 @@ export const nightWording: Record<string, [string, string]> = {
     '{actor.name} stays low at the sound of footsteps beside the sleeping hollow in {biome}, watching until they fade before moving the bedding away from the trail.',
   ],
   'night-resupply-preparation': [
-    'After collecting from the Center Podium delivery, {actor.name} picks a sleeping place clear of the supply lanes in {biome} and looks for anyone following the delivery route.',
+    'After collecting from the Center Podium delivery, {actor.name} picks a quiet sleeping place in {biome}. Nobody seems to have followed.',
     '{actor.name} chooses somewhere to sleep away from the supply lanes in {biome} after visiting the Center Podium delivery. Watching the route for followers takes priority over settling down.',
   ],
   'night-weather-shelter': [

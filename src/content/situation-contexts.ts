@@ -28,7 +28,7 @@ export const situationWording: Record<string, readonly string[]> = {
     '{actor.name} crawls beneath a loose cover beside the drainage shaft in {biome}. When {target.name} approaches to investigate, {actor.name} thrusts the cover upward against the knees, sending {target.name} into the shaft to die.',
   ],
   'night-prepare-tundra': [
-    '{actor.name} digs a shallow sleeping hollow on the sheltered side of a snowbank in the Tundra, packing its rim against the wind and leaving a clear way out.',
+    '{actor.name} digs a shallow sleeping hollow on the sheltered side of a snowbank in the Tundra. The rim is packed against the wind, with a clear way out.',
     'A low conifer in the Tundra has kept a patch of ground clear of snow. {actor.name} crawls beneath its lower branches, clears the sharp cones, and settles beside the trunk.',
     '{actor.name} follows blown snow across the Tundra to find the sheltered side of a boulder. A few loose slabs close the gap at ground level without blocking the exit.',
     '{actor.name} finds an abandoned sled frame in the Tundra and turns it onto its side. Wind-packed snow braces the runners, making a low barrier beside the resting place.',
@@ -128,11 +128,11 @@ export const situationWording: Record<string, readonly string[]> = {
     '{actor.name} lunges from behind a trail marker in {biome} and stabs {target.name}\'s shoulder with a sharpened scrap. {target.name} shoves {actor.name} against the marker and escapes behind an earth bank with the shoulder bleeding.',
     '{target.name} reaches into an inspection hatch in {biome}. {actor.name} catches the exposed shoulder with a broken tile, but {target.name} slams the hatch between them and gets away with a bleeding shoulder wound.',
     'A dispute over a resting spot in {biome} brings {actor.name} close enough to cut {target.name}\'s shoulder with a sharp fitting. {target.name} rolls downhill and keeps moving out of reach; the shoulder remains untreated.',
-    '{actor.name} presses a sharpened slat toward {target.name}\'s chest in {biome}. {target.name} turns sideways, taking the point in the shoulder, then traps the slat beneath a foot and escapes while {actor.name} tries to free it; the shoulder keeps bleeding.',
+    '{actor.name} presses a sharpened slat toward {target.name}\'s chest in {biome}. {target.name} turns sideways, taking the point in the shoulder. {target.name} traps the slat underfoot and escapes while {actor.name} tugs at it. The shoulder keeps bleeding.',
     '{target.name} climbs out of a shallow excavation in {biome} when {actor.name} strikes the shoulder with a pointed bracket. {target.name} lets go, drops safely to the bottom, and crawls along its lower exit with the shoulder bleeding.',
     '{actor.name} grabs {target.name}\'s collar in {biome} and drives a jagged fragment into the shoulder. {target.name} ducks out of the loose outer layer, leaving it in {actor.name}\'s grip while escaping with an untreated shoulder wound.',
     '{actor.name} blocks a shelter entrance in {biome} and stabs {target.name}\'s shoulder with a sharpened stick. {target.name} pushes loose wall slats outward and squeezes through the new gap, alive with blood spreading from the shoulder.',
-    '{target.name} tries to talk {actor.name} out of a fight in {biome}. A sudden lunge opens the shoulder, so {target.name} kicks loose gravel into the approach and retreats while {actor.name} struggles for footing; the shoulder wound keeps bleeding.',
+    '{target.name} tries to talk {actor.name} out of a fight in {biome}. A sudden lunge opens the shoulder. {target.name} kicks loose gravel at {actor.name} and retreats. The shoulder wound keeps bleeding.',
     '{actor.name} reaches over a crumbled section of wall in {biome} and cuts {target.name}\'s shoulder with a sharp offcut. {target.name} stays below the wall\'s edge and crawls along it to a distant gap, escaping with the shoulder still bleeding.',
   ],
   'wound-side-escape': [

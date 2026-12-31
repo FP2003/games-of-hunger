@@ -4,7 +4,7 @@ function scene(id: string, text: string, conditions: Condition[] = [], effects: 
   return { id: `night-${id}`, category: 'survival', phases: ['night'], tones: ['dramatic', 'absurd', 'mixed'], scope: 'local', roles: [{ id: 'actor' }], conditions, effects, variants: [text], weight: 1.4, cooldown: 5, ...extra };
 }
 const preparation: [BiomeId, string][] = [
-  ['forest', '{actor.name} packs dry leaves beneath a fallen trunk in {biome}, checks both ends for tracks, and settles into the hollow with the entrance hidden by branches.'],
+  ['forest', '{actor.name} packs dry leaves beneath a fallen trunk in {biome} and checks both ends for tracks. Branches hide the entrance to the hollow.'],
   ['swamp', '{actor.name} tests a raised patch of ground in {biome} and lays reeds over the damp soil. Before settling down, {actor.name} checks that the route back to the boardwalk stays above the water.'],
   ['mountains', '{actor.name} chooses a shallow recess below the exposed ridge in {biome}. Loose stones form a low windbreak, with a gap left open for a quick escape.'],
   ['desert', '{actor.name} scrapes a sleeping hollow behind a dune in {biome}, away from the open trail. A ring of stones marks the way out before darkness hides the landmarks.'],
@@ -30,7 +30,7 @@ export const nightScenes: EventTemplate[] = [
     { kind: 'relationship', from: 'target', to: 'actor', trust: 25, grudge: 0, fact: 'assistance' },
   ], { category: 'social', roles: [{ id: 'actor' }, { id: 'target' }] }),
   scene('noise-on-watch', '{actor.name} hears footsteps near the sleeping hollow in {biome}. Staying low, {actor.name} watches the approach until the sound fades, then moves the bedding farther from the trail.'),
-  scene('resupply-preparation', 'After visiting the Center Podium delivery, {actor.name} chooses a sleeping spot away from the supply lanes in {biome} and watches for anyone following the delivery route.', [
+  scene('resupply-preparation', 'After visiting the Center Podium delivery, {actor.name} sleeps away from the supply lanes in {biome}. Anyone following the delivery route would be easy to see.', [
     { kind: 'marker', role: 'actor', marker: 'podium-resupply-collected', exists: true },
   ]),
   scene('weather-shelter', 'The weather announced earlier reaches {biome}. {actor.name} abandons an exposed sleeping spot, crawls into a sheltered hollow, and waits near the entrance in case conditions force another move.', [
