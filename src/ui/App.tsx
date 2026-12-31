@@ -23,7 +23,7 @@ import { GameRelationshipsDialog } from './GameRelationshipsDialog';
 import { RivalryTimeline } from './RivalryTimeline';
 import { getNemesis } from '../domain/rivalries';
 import { canonicalStringify } from '../domain/canonical';
-import { loadRivalryEvidence } from '../lore';
+import { loadNarrationMemory, loadRivalryEvidence } from '../lore';
 import { DeferredPanel } from './DeferredPanel';
 import { SceneExport } from './SceneExport';
 
@@ -305,7 +305,9 @@ export function App({ services }: { services: AppServices }) {
       const content = await services.loadContent();
       const lore = services.lore(seasons, checked.data, content, config.data.loreCarryover);
       if (config.data.grudgeCarryover) lore.rivalryEvidence = await loadRivalryEvidence(seasons, checked.data, id => repository.getRun(id));
-      const record = await services.generate({ cast: checked.data, settings: config.data, content, lore });
+      // Pure presentation, so it does not follow the lore carry-over switch: earlier seasons only steer wording.
+      const narration = await loadNarrationMemory(seasons, id => repository.getRun(id)).catch(() => undefined);
+      const record = await services.generate({ cast: checked.data, settings: config.data, content, lore, ...(narration && { narration }) });
       setCast(checked.data); setRun(record); setCursor(0); selectBroadcastPage(record, 0, 'phase'); go('watch');
       // Queue the initial cursor before the first reveal can enqueue a later one.
       const initialSave = save(record, 0);

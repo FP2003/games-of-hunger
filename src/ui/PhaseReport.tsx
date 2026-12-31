@@ -5,11 +5,13 @@ import { confessionalLabel, phaseLabel } from './recap';
 import { CharacterText } from './CharacterText';
 import { BiomeSymbol } from './BiomeSymbol';
 import { eventText } from './eventText';
+import { phaseAnnouncements } from '../narrative/broadcast';
 
 export function PhaseReport({ run, cursor, portrait, exportTarget }: { run: RunRecord; cursor: number; portrait: (player: PlayerDefinition) => ReactNode; exportTarget: RefObject<HTMLElement | null> }) {
   const report = phaseReport(run, cursor);
   const phase = report.events[0]?.phase;
   const player = (id: string) => run.input.cast.players.find(p => p.id === id)!;
+  const announcements = report.events.length ? phaseAnnouncements(run).filter(a => a.beforeSequence === report.events[0].sequence) : [];
   const regionName = (id: string) => run.input.content.biomes.find(b => b.id === id)?.name ?? id;
   const anonymousAttackers = new Map(run.input.content.events.flatMap(event => event.combat?.anonymousAttacker ? [[event.id, event.combat.attacker] as const] : []));
   return <article ref={exportTarget} className="event-card phase-report" aria-label={phase ? `${phaseLabel(phase)} report` : 'Game ready'}>
@@ -18,6 +20,7 @@ export function PhaseReport({ run, cursor, portrait, exportTarget }: { run: RunR
         <h1 aria-live="polite">{phaseLabel(phase)}</h1>
         <p className="scene-season-title">{run.input.cast.title} · {phase.kind === 'finale' && `Day ${phase.day} · `}{report.events.length} {report.events.length === 1 ? 'event' : 'events'}</p>
       </header>
+      {announcements.length > 0 && <section className="phase-announcements" aria-label="Announcer">{announcements.map(a => <article className="phase-announcement" key={a.kind}><div className="phase-event-body"><span className="announcement-tag">Announcer</span><p><CharacterText text={a.text} players={run.input.cast.players} /></p></div></article>)}</section>}
       {run.input.content.biomes.map(biome => {
         const events = report.events.filter(e => e.biome === biome.id);
         if (!events.length) return null;
