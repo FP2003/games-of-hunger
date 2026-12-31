@@ -48,7 +48,7 @@ export const expandedWeaponOutcomes: Record<string, WeaponOutcomes> = {
     fatal: [
       '{actor.name} strikes {target.name} in the head with a spiked mace, killing {target.object}.',
       '{target.name} turns to run. {actor.name}\'s spiked mace lands a fatal blow to the head.',
-      '{actor.name} steps out from cover and brings the spiked mace down. The blow to the head kills {target.name}.',
+      '{actor.name} steps out from cover and brings the spiked mace down. The strike to the head is fatal for {target.name}.',
       '{target.name} falls after a blow to the head from {actor.name}\'s spiked mace. The blow is fatal.',
       '{target.name} rushes past a barrier, straight into a fatal blow to the head from {actor.name}\'s spiked mace.',
     ],
@@ -160,7 +160,7 @@ export const expandedWeaponOutcomes: Record<string, WeaponOutcomes> = {
     fatal: [
       '{actor.name} brings the combat axe down on {target.name}\'s head, killing {target.object}.',
       '{target.name} turns too late. {actor.name}\'s combat axe lands a fatal blow to the head.',
-      '{actor.name} steps out with the combat axe. One blow to the head kills {target.name}.',
+      '{actor.name} steps out with the combat axe. A single strike to the head kills {target.name}.',
       '{target.name} darts past the barrier, but {actor.name} catches {target.object} in the head with the combat axe. The blow is fatal.',
       '{actor.name} swings the combat axe as {target.name} backs away. The hit to the head kills {target.object}.',
     ],

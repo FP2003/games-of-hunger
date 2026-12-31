@@ -1,3 +1,4 @@
+import { ambushLeadIn, woundClause } from './weapon-clauses';
 // Each attack keeps its weapon, wound site and outcome across all versions.
 function weaponProfile(id: string, name: string, description: string, fatalAction: string, hitAction: (site: string) => string) {
   return { id, name, description, fatalAction, hitAction };
@@ -11,23 +12,23 @@ export const additionalWeapons = [
     hitAction: (site: string) => `cuts {target.name} across the ${site} with a machete` },
   { id: 'mace', name: 'spiked mace', description: 'A short iron mace with a studded head.',
     fatalAction: 'strikes {target.name} in the head with a spiked mace',
-    hitAction: (site: string) => `strikes {target.name}'s ${site} with a spiked mace, opening a cut` },
+    hitAction: (site: string) => `strikes {target.name}'s ${site} with a spiked mace` },
   weaponProfile('capitol-bow', 'silver competition bow', 'A silver Capitol bow with a quiver of competition arrows.',
     'fires a competition arrow into {target.name}\'s chest', site => `shoots {target.name} in the ${site} with the silver competition bow`),
   weaponProfile('slingshot', 'slingshot', 'A light projectile launcher with a pouch of stones.',
-    'strikes {target.name} in the temple with a stone from a slingshot', site => `hits {target.name}'s ${site} with a slingshot stone, splitting the skin`),
+    'strikes {target.name} in the temple with a stone from a slingshot', site => `hits {target.name}'s ${site} with a slingshot stone`),
   weaponProfile('throwing-knives', 'set of throwing knives', 'Small balanced blades made for quick throws.',
     'throws a knife into {target.name}\'s chest', site => `throws a knife into {target.name}'s ${site}`),
   weaponProfile('trident', 'trident', 'A three-pronged spear that pairs well with a weighted net.',
     'thrusts a trident into {target.name}\'s chest', site => `pierces {target.name}'s ${site} with a trident`),
   weaponProfile('sword', 'short sword', 'A short straight blade suited to close combat.',
-    'stabs {target.name} in the chest with a short sword', site => `cuts {target.name}'s ${site} with a short sword`),
+    'stabs {target.name} in the chest with a short sword', site => `slices {target.name}'s ${site} with a short sword`),
   weaponProfile('broadsword', 'broadsword', 'A heavy sword with a broad blade.',
-    'strikes {target.name} in the neck with a broadsword', site => `cuts {target.name}'s ${site} with a broadsword`),
+    'strikes {target.name} in the neck with a broadsword', site => `hacks into {target.name}'s ${site} with a broadsword`),
   weaponProfile('combat-axe', 'combat axe', 'A heavy chopping weapon with a long handle.',
-    'strikes {target.name} in the head with a combat axe', site => `cuts {target.name}'s ${site} with a combat axe`),
+    'strikes {target.name} in the head with a combat axe', site => `chops into {target.name}'s ${site} with a combat axe`),
   weaponProfile('morningstar', 'morningstar', 'A heavy striking weapon with a spiked metal head.',
-    'strikes {target.name} in the head with a morningstar', site => `strikes {target.name}'s ${site} with a morningstar, opening a cut`),
+    'strikes {target.name} in the head with a morningstar', site => `strikes {target.name}'s ${site} with a morningstar`),
   weaponProfile('scythe', 'scythe', 'A long curved harvesting blade adapted for combat.',
     'cuts {target.name} across the neck with a scythe', site => `cuts {target.name}'s ${site} with a scythe`),
   weaponProfile('sickle', 'sickle', 'A small hooked blade for close-range slashes.',
@@ -35,18 +36,19 @@ export const additionalWeapons = [
   weaponProfile('dagger', 'dagger', 'A small pointed blade for close combat.',
     'stabs {target.name} in the chest with a dagger', site => `stabs {target.name}'s ${site} with a dagger`),
   weaponProfile('spiked-knuckles', 'set of spiked brass knuckles', 'Spiked metal grips that make punches more damaging.',
-    'strikes {target.name} in the temple with spiked brass knuckles', site => `punches {target.name}'s ${site} with spiked brass knuckles, opening a cut`),
+    'strikes {target.name} in the temple with spiked brass knuckles', site => `punches {target.name}'s ${site} with spiked brass knuckles`),
   weaponProfile('whip', 'whip', 'A heavy Peacekeeper whip with a long reach.',
-    'wraps a whip around {target.name}\'s neck and pulls it tight', site => `lashes {target.name}'s ${site} with a whip, opening a cut`),
+    'wraps a whip around {target.name}\'s neck and pulls it tight', site => `lashes {target.name}'s ${site} with a whip`),
 ];
 
 export function expandedWeaponHits(weapon: (typeof additionalWeapons)[number], site: string): string[] {
   const action = weapon.hitAction(site);
+  const weaponIndex = additionalWeapons.indexOf(weapon);
   // Keep the authored slots distinct so scenery does not change combat selection.
   return [
-    ...[0, 1, 2, 3, 4].map(cover => `{weaponCover${cover}} {actor.name} ${action}.`),
-    ...[0, 1, 2, 3, 4].map(cover => `{weaponCover${cover}} {actor.name} steps out and ${action}.`),
-    ...[0, 1, 2].map(cover => `{weaponCover${cover}} {actor.name} waits until the last second, then ${action}.`),
+    ...[0, 1, 2, 3, 4].map(cover => `{weaponCover${cover}} {actor.name} ${action}${woundClause(weapon.id, cover)}.`),
+    ...[0, 1, 2, 3, 4].map(cover => `{weaponCover${cover}} {actor.name} steps out and ${action}${woundClause(weapon.id, cover + 5)}.`),
+    ...[0, 1, 2].map(cover => `{weaponCover${cover}} {actor.name} ${ambushLeadIn(weaponIndex, cover)} ${action}${woundClause(weapon.id, cover + 10)}.`),
   ];
 }
 
