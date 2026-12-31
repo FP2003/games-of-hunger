@@ -1,0 +1,188 @@
+{
+  "games": 3200,
+  "totalEvents": 264530,
+  "totalConf": 49486,
+  "totalAnn": 13503,
+  "gapTotals": {
+    "hazardousEvents": 153,
+    "hazardousWithWeather": 61,
+    "openEvents": 250836,
+    "openWithWeather": 2882,
+    "nightEvents": 87240,
+    "dayEvents": 105352,
+    "injuredAthletic": 1933,
+    "injuredEvents": 57057
+  },
+  "profiles": [
+    {
+      "p": "default",
+      "games": 600,
+      "phraseRepeats": 14.811666666666667,
+      "localEchoes": 8.001666666666667,
+      "nearDup": 1.9766666666666666,
+      "cfPhraseRepeats": 0.18333333333333332
+    },
+    {
+      "p": "low-danger",
+      "games": 250,
+      "phraseRepeats": 17.596,
+      "localEchoes": 8.284,
+      "nearDup": 2.228,
+      "cfPhraseRepeats": 0.248
+    },
+    {
+      "p": "high-danger",
+      "games": 250,
+      "phraseRepeats": 9.776,
+      "localEchoes": 6.68,
+      "nearDup": 1.52,
+      "cfPhraseRepeats": 0.144
+    },
+    {
+      "p": "dramatic",
+      "games": 250,
+      "phraseRepeats": 14.26,
+      "localEchoes": 7.404,
+      "nearDup": 1.912,
+      "cfPhraseRepeats": 0.14
+    },
+    {
+      "p": "absurd",
+      "games": 250,
+      "phraseRepeats": 15.436,
+      "localEchoes": 8.048,
+      "nearDup": 1.976,
+      "cfPhraseRepeats": 0.184
+    },
+    {
+      "p": "traits",
+      "games": 400,
+      "phraseRepeats": 14.155,
+      "localEchoes": 8.0125,
+      "nearDup": 1.8675,
+      "cfPhraseRepeats": 0.2425
+    },
+    {
+      "p": "traits-strong",
+      "games": 200,
+      "phraseRepeats": 14.535,
+      "localEchoes": 7.87,
+      "nearDup": 1.945,
+      "cfPhraseRepeats": 0.265
+    },
+    {
+      "p": "personality-off",
+      "games": 150,
+      "phraseRepeats": 15.04,
+      "localEchoes": 8.24,
+      "nearDup": 2.14,
+      "cfPhraseRepeats": 0.19333333333333333
+    },
+    {
+      "p": "small-cast",
+      "games": 200,
+      "phraseRepeats": 1.375,
+      "localEchoes": 1.27,
+      "nearDup": 0.17,
+      "cfPhraseRepeats": 0.015
+    },
+    {
+      "p": "large-cast",
+      "games": 250,
+      "phraseRepeats": 38.668,
+      "localEchoes": 23.88,
+      "nearDup": 6.7,
+      "cfPhraseRepeats": 0.224
+    },
+    {
+      "p": "campaign",
+      "games": 400,
+      "phraseRepeats": 13.8575,
+      "localEchoes": 7.635,
+      "nearDup": 1.7175,
+      "cfPhraseRepeats": 0.2575
+    }
+  ],
+  "seasons": [
+    [
+      1,
+      40,
+      "0.0%",
+      "0.0%",
+      "0.0%",
+      "0.0"
+    ],
+    [
+      2,
+      40,
+      "6.3%",
+      "18.4%",
+      "5.7%",
+      "1.9"
+    ],
+    [
+      3,
+      40,
+      "12.2%",
+      "28.2%",
+      "14.6%",
+      "2.0"
+    ],
+    [
+      4,
+      40,
+      "17.8%",
+      "38.1%",
+      "19.1%",
+      "1.7"
+    ],
+    [
+      5,
+      40,
+      "23.2%",
+      "39.9%",
+      "18.0%",
+      "1.9"
+    ],
+    [
+      6,
+      40,
+      "25.9%",
+      "45.2%",
+      "24.8%",
+      "2.1"
+    ],
+    [
+      7,
+      40,
+      "30.5%",
+      "47.5%",
+      "38.0%",
+      "2.0"
+    ],
+    [
+      8,
+      40,
+      "31.6%",
+      "49.9%",
+      "34.0%",
+      "2.0"
+    ],
+    [
+      9,
+      40,
+      "35.2%",
+      "56.1%",
+      "41.7%",
+      "2.1"
+    ],
+    [
+      10,
+      40,
+      "38.8%",
+      "56.8%",
+      "41.0%",
+      "1.9"
+    ]
+  ]
+}
