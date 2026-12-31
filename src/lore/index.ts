@@ -1,4 +1,5 @@
 import type { CastDefinition, ContentPack, LoreContext, LoreFact, RivalryEvidence, RunRecord, SeasonHistory } from '../domain';
+import { buildNarrationMemory } from './narration';
 import { loreSignature } from '../domain/lore';
 import { CAMPAIGN_SEASONS, campaignGrudgeWeights } from '../domain/campaignGrudges';
 
@@ -84,9 +85,14 @@ export async function loadRivalryEvidence(history: SeasonHistory, cast: CastDefi
   return selectRivalryEvidence({ version: history.version, seasons }, cast);
 }
 
+function narrationSummary(run: RunRecord) {
+  const narration = buildNarrationMemory([run]);
+  return narration ? { narration } : {};
+}
+
 export function applyCompletedRun(history: SeasonHistory, run: RunRecord, completedAt = new Date().toISOString()): SeasonHistory {
   if (history.seasons.some(s => s.runId === run.id)) return structuredClone(history);
-  return { version: 1, seasons: [...structuredClone(history.seasons), { runId: run.id, winnerId: run.winnerId, castTitle: run.input.cast.title, playerIds: run.input.cast.players.map(p => p.id), completedAt, lore: deriveLore(run) }] };
+  return { version: 1, seasons: [...structuredClone(history.seasons), { runId: run.id, winnerId: run.winnerId, castTitle: run.input.cast.title, playerIds: run.input.cast.players.map(p => p.id), completedAt, lore: deriveLore(run), ...narrationSummary(run) }] };
 }
 
 /** Reserve a champion, then balance player and topic coverage. Never use wall time. */
@@ -124,6 +130,8 @@ export function selectLoreContext(history: SeasonHistory, cast: CastDefinition, 
   }
   return { facts: structuredClone(selected) };
 }
+
+export { buildNarrationMemory, mergeNarrationMemory, loadNarrationMemory, recentNarrationSeasons, NARRATION_SEASONS } from './narration';
 
 export function aggregateWins(history: SeasonHistory): Record<string, number> {
   const counts: Record<string, number> = Object.create(null) as Record<string, number>;
