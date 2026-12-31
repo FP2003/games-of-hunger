@@ -1,7 +1,10 @@
 import type { BiomeId, ConfessionalSelection, ConfessionalInput, EventNarrativeInput, NarrativeAdapter, PlayerDefinition, RandomSource } from '../domain';
 import { deathSiteCallback } from './site-memory';
 import { pastSeasonCallback } from './lore';
+import { injuryAware } from './injury';
+import { ambientWarning } from './ambient';
 import { weaponCoverWording } from '../content/weapon-cover';
+import { capitalizeFirst, precededByDeterminer, startsSentence, withArticle, type Article } from '../domain/grammar';
 import { isWeaponFinaleConvergence, weaponCoverToken, wordingUseCount } from '../domain/situations';
 
 const podiumArrivals = [
@@ -37,14 +40,19 @@ function nameValue(player: PlayerDefinition, field: string): string {
   if (field === 'possessive') return player.pronouns?.possessive ?? 'their';
   throw new Error(`Unsupported grammatical form: ${field}`);
 }
-function itemLabel(input: EventNarrativeInput): string {
+function itemLabel(input: EventNarrativeInput): { name: string; article?: Article } {
+  const labelled = (instance: { name: string; definitionId: string }) => {
+    // Only a definition-named instance uses the definition's authored article.
+    const definition = input.content.items.find(i => i.id === instance.definitionId);
+    return { name: instance.name, article: definition?.name === instance.name ? definition.article : undefined };
+  };
   const fact = input.facts.find(f => f.itemId || f.itemDefinitionId);
   const instance = [...input.after.items, ...input.before.items].find(i => i.id === fact?.itemId);
-  if (instance) return instance.name;
+  if (instance) return labelled(instance);
   const effect = input.template.effects.find(e => 'definitionId' in e && e.definitionId);
   const definitionId = fact?.itemDefinitionId ?? (effect && 'definitionId' in effect ? effect.definitionId : undefined);
   const definition = input.content.items.find(i => i.id === definitionId);
-  if (definition) return definition.name;
+  if (definition) return { name: definition.name, article: definition.article };
   // Tool-assisted help can change relationships without consuming or moving the
   // held item. Resolve its declared holder instead of using an unrelated item.
   const holders = [
@@ -55,25 +63,38 @@ function itemLabel(input: EventNarrativeInput): string {
     const held = [...input.after.items, ...input.before.items].find(item => !item.destroyed && item.ownerId === input.bindings[holder.role]
       && (!holder.definitionId || item.definitionId === holder.definitionId)
       && (!holder.tag || input.content.items.find(def => def.id === item.definitionId)?.tags.includes(holder.tag)));
-    if (held) return held.name;
+    if (held) return labelled(held);
   }
-  return 'the item';
+  return { name: 'the item' };
 }
 /** Replace in one pass so braces in user names are never parsed as templates. */
 export function renderTemplate(text: string, input: EventNarrativeInput, speaker?: PlayerDefinition): string {
   const first = input.after.players.find(p => p.id === Object.values(input.bindings)[0]);
-  return text.replace(/\{([^{}]+)\}/g, (_match, token: string) => {
+  return text.replace(/\{([^{}]+)\}/g, (_match, token: string, offset: number) => {
+    const before = text.slice(0, offset);
     if (token === 'podiumArrival') return podiumArrival(input);
     const cover = weaponCoverToken.exec(token);
     if (cover) return weaponCover(first?.biome ?? 'ruins', Number(cover[1]), input.history);
-    if (token === 'item') return itemLabel(input);
-    if (token === 'biome') return input.content.biomes.find(b => b.id === (input.template.category === 'announcement' ? input.template.arena?.biome : first?.biome))?.name ?? 'the arena';
+    if (token === 'item') {
+      // {item} is a bare noun phrase. Add an indefinite article unless the raw wording already supplies a determiner.
+      const { name, article } = itemLabel(input);
+      const phrase = precededByDeterminer(before) ? name : withArticle(name, article);
+      return startsSentence(before) ? capitalizeFirst(phrase) : phrase;
+    }
+    if (token === 'biome') {
+      // Biome names are display titles ("The Tundra"); in running prose the article is lower case.
+      const name = input.content.biomes.find(b => b.id === (input.template.category === 'announcement' ? input.template.arena?.biome : first?.biome))?.name ?? 'the arena';
+      return startsSentence(before) ? capitalizeFirst(name) : name.replace(/^The /, 'the ');
+    }
     const [role, field] = token.split('.');
     const player = role === 'speaker' ? speaker : input.cast.players.find(p => p.id === input.bindings[role]);
     if (!player) throw new Error(`Unbound narrative role: ${role}`);
     return nameValue(player, field);
   });
 }
+
+/** One in-run use outweighs any number of earlier-season uses. */
+const PRIOR_SEASON_WEIGHT_STEP = 1000;
 
 function pickWording(variants: readonly string[], previous: string | undefined, random: RandomSource): string {
   const alternatives = variants.filter(text => text !== previous);
@@ -90,14 +111,19 @@ function confessionalFingerprint(text: string, input: ConfessionalInput): string
 }
 
 export function renderEvent(input: EventNarrativeInput): { text: string; wording: string } {
-  const uses = input.template.variants.map((text, index) => wordingUseCount(text, input.wordingUses, input.template.variantSituations?.[index]));
+  // In-run use dominates; earlier seasons (narration memory) only break ties between equally fresh wordings.
+  const seen = (text: string, situation?: string | null) => wordingUseCount(text, input.wordingUses, situation) * PRIOR_SEASON_WEIGHT_STEP + wordingUseCount(text, input.priorWordingUses, situation);
+  const uses = input.template.variants.map((text, index) => seen(text, input.template.variantSituations?.[index]));
   const leastUsed = Math.min(...uses);
-  const pool = input.template.variants.filter((_, index) => uses[index] === leastUsed);
+  const leastUsedSituation = input.template.variants.filter((_, index) => uses[index] === leastUsed);
+  // Wordings that share a situation count together; within it, favour those this run has not shown.
+  const leastShown = Math.min(...leastUsedSituation.map(text => seen(text)));
+  const pool = leastUsedSituation.filter(text => seen(text) === leastShown);
   const alternatives = pool.filter(text => text !== input.previousWording);
   // Use all available situations before returning to familiar ones. Raw text
   // shared by regional templates participates in the same per-run count.
   const wording = input.random.pick(alternatives.length ? alternatives : pool);
-  let text = renderTemplate(wording, input);
+  let text = ambientWarning(injuryAware(wording, renderTemplate(wording, input), input, renderTemplate), input);
   const siteCallback = deathSiteCallback(input);
   if (siteCallback) text += ` ${siteCallback}`;
   const name = (id: string | undefined) => input.cast.players.find(p => p.id === id)?.name;
@@ -130,14 +156,20 @@ export function selectConfessional(input: ConfessionalInput): ConfessionalSelect
   const involved = new Set(Object.values(input.bindings));
   const justEliminated = new Set(input.before.players.filter(p => p.alive && !input.after.players.find(a => a.id === p.id)?.alive).map(p => p.id));
   const candidates: { template: typeof input.content.confessionals[number]; player: PlayerDefinition; exit: boolean; variants: string[]; priority: number; bindings: Record<string, string> }[] = [];
+  const heardBefore = new Set(input.priorConfessionals);
   const usedTexts = new Set(input.usedTexts);
   const usedSayings = new Set([...usedTexts].map(text => confessionalFingerprint(text, input)));
+  const openerOf = (fingerprint: string) => fingerprint.split(' ').slice(0, 2).join(' ');
+  const recentOpeners = new Set([...usedTexts].slice(-3).map(text => openerOf(confessionalFingerprint(text, input))));
+  const aliveAfter = input.after.players.filter(p => p.alive).length;
+  const finalKill = input.phase.kind === 'finale' && justEliminated.size > 0 && aliveAfter === 1;
   // Reactions follow the main consequence, rather than incidental travel or loot.
   const priorities: Record<string, number> = { elimination: 10, revenge: 9, betrayal: 8, grudge: 7, theft: 6, curse: 5, alliance: 4, assistance: 3, acquire: 2, move: 1 };
   for (const template of input.content.confessionals) {
     if (template.idea && input.usedIdeas?.includes(template.idea)) continue;
     if (input.personalityEnabled === false && template.traits.length) continue;
     if (template.eventIds && !template.eventIds.includes(input.template.id)) continue;
+    if (template.finalKill && !finalKill) continue;
     // Interview lines with different wording can still make the same point.
     // Leave a little more space before a character returns to that topic.
     if (input.sequence - (input.lastUsed[template.id] ?? -Infinity) < Math.max(template.cooldown, 16)) continue;
@@ -184,12 +216,18 @@ export function selectConfessional(input: ConfessionalInput): ConfessionalSelect
       const others = [...involved].filter(id => id !== player.id);
       const counterpart = factCounterpart ?? (template.eventIds?.length && others.length === 1 ? others[0] : undefined);
       if (counterpart) bindings.other = counterpart;
-      const variants = [...new Set(template.variants)].filter(text => {
-        if (text.includes('{other.') && !counterpart) return false;
-        if (text.includes('{rival.') && !rival) return false;
-        const rendered = renderTemplate(text, { ...input, bindings }, player);
-        return !usedSayings.has(confessionalFingerprint(rendered, input));
+      const fresh = [...new Set(template.variants)].flatMap(text => {
+        if (text.includes('{other.') && !counterpart) return [];
+        if (text.includes('{rival.') && !rival) return [];
+        const rendered = confessionalFingerprint(renderTemplate(text, { ...input, bindings }, player), input);
+        return usedSayings.has(rendered) ? [] : [{ text, opener: openerOf(rendered) }];
       });
+      // Avoid starting like any of the last three interviews; keep them all if that would leave nothing.
+      const varied = fresh.filter(variant => !recentOpeners.has(variant.opener));
+      const rested = varied.length ? varied : fresh;
+      // Prefer lines no recent season has spoken; fall back freely when the pool is exhausted.
+      const unheard = rested.filter(variant => !heardBefore.has(variant.text));
+      const variants = (unheard.length ? unheard : rested).map(variant => variant.text);
       const relevant = eligibleFacts.filter(f => template.speaker === 'actor' ? f.actorId === player.id : template.speaker === 'target' ? f.targetId === player.id
         : f.type === 'assistance' || f.type === 'alliance' ? f.actorId === player.id || f.targetId === player.id : true);
       if (!relevant.length) continue;
@@ -205,8 +243,18 @@ export function selectConfessional(input: ConfessionalInput): ConfessionalSelect
   const stakes = (playerId: string) => Math.max(0, ...input.facts.filter(f => f.actorId === playerId || f.targetId === playerId).map(f => priorities[f.type] ?? 0));
   const primary = candidates.filter(c => c.priority === priority && c.variants.length && (stakes(c.player.id) < priorities.theft || c.priority >= stakes(c.player.id)));
   if (!primary.length) return null;
+  // The decisive finale kill is answered by the victor or the runner-up before anything else.
+  const decisive = finalKill ? primary.filter(c => c.template.finalKill) : [];
+  if (decisive.length) {
+    const chosen = input.random.pick(decisive);
+    const wording = pickWording(chosen.variants, input.lastWording?.[chosen.template.id], input.random);
+    return { templateId: chosen.template.id, speakerId: chosen.player.id, exit: chosen.exit, text: renderTemplate(wording, { ...input, bindings: chosen.bindings }, chosen.player), wording, idea: chosen.template.idea };
+  }
   // Authored scene matches take precedence over broad personality reactions.
-  const contextual = primary.filter(c => c.template.eventIds?.length);
+  // A victim's own cause-of-death, rival or betrayal reaction outranks the
+  // killer's, and in the finale the loser is heard before the killer.
+  const weightyExit = primary.filter(c => c.exit && c.template.eventIds?.length && (input.phase.kind === 'finale' || c.template.relationship));
+  const contextual = weightyExit.length ? weightyExit : primary.filter(c => c.template.eventIds?.length);
   const grounded = contextual.filter(c => c.template.relationship);
   const pool = grounded.length ? grounded : contextual.length ? contextual : primary;
   const specific = pool.filter(c => c.template.traits.length);
