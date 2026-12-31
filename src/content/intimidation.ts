@@ -50,7 +50,7 @@ export const intimidationScenes: EventTemplate[] = [
   ], { roles: [...pair, { id: 'helper' }], conditions: [{ kind: 'relationship', from: 'helper', to: 'target', minTrust: 15 }], weight: 0.30,
     effects: [hostility, { kind: 'relationship', from: 'target', to: 'helper', trust: 20, grudge: 0, fact: 'assistance' }, { kind: 'moveGroup', roles: ['target', 'helper'], biome: 'adjacent', avoidDanger: true }] }),
   standoff('lights-out-warning', [
-    'At a rest stop in {biome}, {actor.name} says that the lantern is drawing people toward them and threatens to take it. {target.name} puts the lantern down and backs away into the dark. No one is hurt.',
+    'At a roadside shelter in {biome}, {actor.name} says that the lantern is drawing people toward them and threatens to take it. {target.name} puts the lantern down and backs away into the dark. No one is hurt.',
   ], { phases: ['night'], conditions: [holds('target', 'lantern')], weight: 0.28,
     effects: [hostility, { kind: 'dropItem', role: 'target', definitionId: 'lantern' }] }),
   standoff('border-warning', [
