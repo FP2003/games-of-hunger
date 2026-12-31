@@ -57,7 +57,7 @@ describe('interactions within the existing six regions', () => {
     for (const wording of template.variants) {
       expect(renderTemplate(wording, { ...input, template, bindings, before: injured, after, facts,
         phase: { kind: 'day', index: 1, day: 1 }, sequence: 1, random: random() }))
-        .toContain(input.content.biomes.find(biome => biome.id === destination)!.name);
+        .toContain(input.content.biomes.find(biome => biome.id === destination)!.name.replace(/^The /, 'the '));
     }
     const recovered = applyEffects(injured, scene('wound-shoulder-bandage').effects, { actor: 'b' }, input.content, random())!.state;
     expect(pursuit('tree-pursuit-escape', recovered)).not.toBeNull();

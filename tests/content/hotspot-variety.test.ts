@@ -105,7 +105,7 @@ it('preserves local and converging finale deaths without announcing victory befo
         const context: EventNarrativeInput = { ...input, content: defaultContentPack, template, before, after: result.state,
           bindings: { actor: 'alex', target: 'riley' }, facts: result.facts, phase: { kind: 'finale', day: 8, index: 15 }, sequence: 0,
           random: createRandom('finale-render') };
-        expect(renderTemplate(text, context)).toContain('The Center Podium');
+        expect(renderTemplate(text, context)).toContain('the Center Podium');
       }
     }
   }

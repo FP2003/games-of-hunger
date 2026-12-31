@@ -6,7 +6,7 @@ import { renderTemplate } from '../../src/narrative';
 
 it.each([
   ['rope-crossing-help','rope','rescue rope'],
-  ['blanket-shared-night','blanket','camp supply'],
+  ['blanket-shared-night','blanket','blanket'],
   ['mirror-warning','fire-starter','fire starter'],
 ])('names the held tool in every %s variant without consuming it',(id,definitionId,label)=>{
   const input: RunInput={cast:{version:1,title:'Helpful tools',players:[{id:'a',name:'Alex',traits:[]},{id:'b',name:'Blair',traits:[]}],relationships:[]},settings:{...DEFAULT_SETTINGS,seed:'held-tools'},content:defaultContentPack,lore:{facts:[]}};
