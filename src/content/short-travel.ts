@@ -11,6 +11,13 @@ const first = [
   '{actor.name} follows the orange trail poles into {biome}.',
   '{actor.name} follows an emergency exit route into {biome}.',
 ];
+const firstOpeningRoute = [
+  '{actor.name} and {target.name} help each other take the forest exit into {biome}.',
+  '{actor.name} and {target.name} cover for each other as they wade out through the swamp gate into {biome}.',
+  'Side by side, {actor.name} and {target.name} climb away by the mountain pass and into {biome}.',
+  '{actor.name} and {target.name} walk out together along the desert road and enter {biome}.',
+  '{actor.name} and {target.name} leave the podium by the tundra trail, looking after each other all the way into {biome}.',
+];
 for (const [index, region] of regions.entries()) {
   shortTravelWording[`${region}-life-2`] = [first[index],
     `{actor.name} leaves the ${region === 'ruins' ? 'podium' : region} trail and crosses into {biome}.`,
@@ -29,8 +36,7 @@ for (const [index, region] of regions.entries()) {
     'Across the border in {biome}, {actor.name} offers {target.name} a safer path.',
     '{actor.name} enters {biome}, meeting {target.name} to exchange directions.',
   ];
-  if (index < 5) shortTravelWording[`opening-route-${index + 1}`] = openingTravelWording(2, true).map((text, variant) => variant === 0
-    ? `{actor.name} and {target.name} help each other take the ${region} exit into {biome}.` : text);
+  if (index < 5) shortTravelWording[`opening-route-${index + 1}`] = openingTravelWording(2, true).map((text, variant) => variant === 0 ? firstOpeningRoute[index] : text);
 }
 shortTravelWording['opening-route-6'] = [
   '{actor.name} ducks the opening commotion and crosses into {biome}.',

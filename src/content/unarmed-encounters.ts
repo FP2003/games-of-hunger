@@ -28,7 +28,7 @@ function injury(id: string, text: string, site: Wound, effects: Effect[] = [], c
 // Each scene owns its own situation key, eligibility and effects. No new opening scenes.
 export const unarmedEncounters: EventTemplate[] = [
   // Decisive fights need options even when there are only two local contestants.
-  encounter('false-victory', '{target.name} sees {actor.name} clutching an earlier side wound in {biome} and calls out a victory too early. {actor.name} is still conscious. The fight resumes, and {target.name} dies from injuries sustained in the second exchange.', [kill], {
+  encounter('false-victory', '{target.name} sees {actor.name} clutching an earlier side wound in {biome} and calls out a victory too early. {actor.name} is still conscious. The fight resumes, and {target.name} dies of the wounds taken in the second exchange.', [kill], {
     phases: finale, conditions: [{ kind: 'marker', role: 'actor', marker: 'bleeding-side', exists: true }],
   }),
   encounter('call-for-help', '{target.name} calls for help when {actor.name} confronts them after dark in {biome}. Footsteps stop in the distance, then move away. The two trade blows with nobody coming to intervene, and {target.name} dies from the injuries.', [kill], { phases: ['night'] }),
@@ -42,22 +42,22 @@ export const unarmedEncounters: EventTemplate[] = [
   encounter('broken-promise', '{actor.name} asks {target.name} to keep watch during a rest in {biome}. When {target.name} agrees, {actor.name} turns on the person who trusted them. The ensuing struggle leaves {target.name} fatally injured.', [
     { kind: 'relationship', from: 'target', to: 'actor', trust: -65, grudge: 60, fact: 'betrayal' }, kill,
   ], { conditions: [{ kind: 'relationship', from: 'target', to: 'actor', minTrust: 25 }] }),
-  encounter('intercepted-rescue', '{actor.name} goes after {target.name} beside a rest stop in {biome}. Before there is a way out, {protected.name} is caught between them. {target.name} draws the attack away long enough for {protected.name} to get clear, but dies from injuries sustained in the struggle.', [
+  encounter('intercepted-rescue', '{actor.name} goes after {target.name} beside a staging post in {biome}. Before there is a way out, {protected.name} is caught between them. {target.name} draws the attack away long enough for {protected.name} to get clear, but dies of injuries taken in the struggle.', [
     care('protected', 'target', 35), kill,
   ], { roles: [{ id: 'actor' }, { id: 'target' }, { id: 'protected' }],
     conditions: [{ kind: 'relationship', from: 'target', to: 'protected', minTrust: 15 }], weight: 0.3,
   }),
-  encounter('ground-flask-contest', '{actor.name} and {target.name} spot a discarded water flask at the same time in {biome}. They fight over who gets it. {target.name} dies from injuries sustained in the fight, and {actor.name} picks up the flask.', [
+  encounter('ground-flask-contest', '{actor.name} and {target.name} spot a discarded water flask at the same time in {biome}. They fight over who gets it. {target.name} dies of wounds suffered in the fight, and {actor.name} picks up the flask.', [
     kill, { kind: 'acquireItem', role: 'actor', definitionId: 'flask' },
   ], { conditions: [{ kind: 'groundItem', role: 'actor', definitionId: 'flask' }, lacks('actor', 'flask'), lacks('target', 'flask')] }),
-  encounter('last-drink', '{actor.name} drains the last of a water flask in {biome} while {target.name} demands a share. {target.name} starts a fight over the empty flask and dies from injuries sustained in the struggle.', [
+  encounter('last-drink', '{actor.name} drains the last of a water flask in {biome} while {target.name} demands a share. {target.name} starts a fight over the empty flask and is fatally hurt in the struggle.', [
     { kind: 'consumeItem', role: 'actor', definitionId: 'flask' }, kill,
   ], { conditions: [held('actor', 'flask'), lacks('target', 'flask')] }),
   encounter('shelter-claim', 'After dark in {biome}, {target.name} tries to take over the dry spot where {actor.name} has laid out a blanket. The argument turns into a fight at the entrance. {target.name} dies from the injuries, leaving {actor.name} alone in the shelter.', [kill], {
     phases: ['night'], conditions: [at('ruins', 'forest', 'mountains', 'tundra'), held('actor', 'blanket'), lacks('target', 'blanket')], weight: 0.3,
   }),
   encounter('returning-search', '{target.name} returns to search a route marker in {biome} after assuming {actor.name} has left. {actor.name} has stayed nearby. The surprise encounter ends in a fatal fight for {target.name}.', [kill], { conditions: [at('forest', 'swamp', 'mountains', 'desert', 'tundra')] }),
-  encounter('witness-withdrawal', '{witness.name} tries to talk {actor.name} and {target.name} down at a crossroads in {biome}. The attempt fails, and {witness.name} leaves for an adjoining region. {target.name} dies from injuries sustained in the fight that follows.', [
+  encounter('witness-withdrawal', '{witness.name} tries to talk {actor.name} and {target.name} down at a crossroads in {biome}. The attempt fails, and {witness.name} leaves for an adjoining region. {target.name} dies from the injuries received in the fight that follows.', [
     { kind: 'move', role: 'witness', biome: 'adjacent' }, kill,
   ], { roles: [{ id: 'actor' }, { id: 'target' }, { id: 'witness' }], weight: 0.55 }),
   encounter('extinguished-lantern', '{actor.name} and {target.name} fight beside a lit lantern in {biome}. It breaks during the scuffle. When {actor.name} finds it in the dark, {target.name} is dead from the injuries.', [
@@ -80,13 +80,13 @@ export const unarmedEncounters: EventTemplate[] = [
   ], { roles: [{ id: 'actor' }, { id: 'target' }, { id: 'lookout' }],
     conditions: [{ kind: 'relationship', from: 'target', to: 'lookout', minTrust: 25 }], weight: 0.22,
   }),
-  encounter('discarded-signal-mirror', '{actor.name} follows smoke to a rest stop in {biome} and finds {target.name} tending a small fire. The confrontation turns fatal for {target.name}, and {actor.name} leaves the fire starter beside the fire.', [
+  encounter('discarded-signal-mirror', '{actor.name} follows smoke to a ruined waypoint in {biome} and finds {target.name} tending a small fire. The confrontation turns fatal for {target.name}, and {actor.name} leaves the fire starter beside the fire.', [
     { kind: 'dropItem', role: 'target', definitionId: 'fire-starter' }, kill,
   ], { phases: ['day', 'finale'], conditions: [held('target', 'fire-starter')], weight: 0.26 }),
 
   injury('knee-slide', '{actor.name} tackles {target.name} on a sloping path in {biome}. {target.name} breaks free, but the slide opens a cut on the knee. {target.name} escapes with the wound still bleeding.', 'knee', [], [at('forest', 'desert', 'mountains')], { weight: 0.19 }),
   injury('bramble-break', '{actor.name} grabs {target.name} at the edge of a thicket in {biome}. {target.name} tears free through the brambles and escapes, leaving with a bleeding shoulder wound.', 'shoulder', [], [at('forest', 'swamp', 'mountains')]),
-  injury('dropped-flask', '{actor.name} grabs {target.name} during a dispute at a rest stop in {biome}. {target.name} pulls away, leaving a water flask on the ground and a cut on the side still bleeding.', 'side', [
+  injury('dropped-flask', '{actor.name} grabs {target.name} during a dispute at a camp spot in {biome}. {target.name} pulls away, leaving a water flask on the ground and a cut on the side still bleeding.', 'side', [
     { kind: 'dropItem', role: 'target', definitionId: 'flask' },
   ], [held('target', 'flask')]),
   injury('skidding-escape', '{target.name} slips away from a scuffle with {actor.name} in {biome}. The rough ground opens a cut in the thigh, but {target.name} keeps going and makes it into the next region with the wound still bleeding.', 'thigh', [
