@@ -5,10 +5,10 @@
  * wording slot (and by weapon for lead-ins), which keeps any one clause rare.
  */
 const woundBanks: Record<string, readonly string[]> = {
-  mace: ['', ', cutting the flesh open', ', the studs tearing a ragged gash', ', drawing blood where the spikes bite', ', leaving a deep, bleeding gouge', ', the points catching in the flesh', ', splitting the sleeve and what lies beneath'],
+  mace: ['', ', cutting the flesh open', ', the studs tearing a ragged gash', ', drawing blood where the spikes bite', ', leaving a deep, bleeding gouge', ', the points catching in the flesh', ', splitting cloth and skin'],
   morningstar: ['', ', the spikes raking a bleeding furrow', ', leaving a row of torn punctures', ', cutting the flesh open', ', drawing blood at once', ', the iron points snagging as they pull free', ', laying the skin open'],
   'spiked-knuckles': ['', ', the spikes raking a bleeding furrow', ', leaving a row of torn punctures', ', drawing blood at once', ', cutting the flesh open', ', the spikes biting deep', ', laying the skin open'],
-  whip: ['', ', raising a bleeding welt', ', laying the flesh open', ', the lash cracking across the skin', ', leaving a raw, bleeding line', ', the tip snapping a thin cut across the skin', ', drawing blood along the lash'],
+  whip: ['', ', raising a bleeding welt', ', laying the flesh open', ', the lash cracking across the skin', ', leaving a raw, bleeding line', ', the tip cutting the skin', ', drawing blood along the lash'],
   slingshot: ['', ', raising a bleeding welt', ', drawing blood', ', leaving a deep graze', ', bursting the skin', ', cutting a shallow gash', ', the stone glancing hard off the bone'],
   club: ['', ', raising a bleeding gash', ', scraping the skin raw on a splintered edge', ', leaving a ragged tear', ', breaking the skin open', ', the rough grain tearing the flesh', ', the splintered wood catching the skin'],
 };

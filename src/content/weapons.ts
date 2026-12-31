@@ -57,7 +57,7 @@ function scene(id: string, variants: string | string[], effects: Effect[], condi
 export const weaponScenes: EventTemplate[] = weapons.flatMap(weapon => {
   const held: Condition[] = [{ kind: 'item', role: 'actor', definitionId: weapon.id }];
   if (heavyWeaponIds.has(weapon.id)) held.push({ ...shoulderWound, exists: false });
-  const equipmentName = weapon.id === 'bow' ? 'bow and a quiver of arrows' : weapon.name;
+  const equipmentName = weapon.id === 'bow' ? 'bow and quiver' : weapon.name;
   const alias = ({ 'spiked-knuckles': 'spiked brass knuckles', 'throwing-knives': 'bundle of throwing knives' } as Record<string, string | undefined>)[weapon.id];
   const opening = pickupWording('weapon-opening', equipmentName, undefined, alias);
   const search = pickupWording('find', equipmentName, undefined, alias);
@@ -150,7 +150,7 @@ export const weaponExchangeScenes: EventTemplate[] = weapons.flatMap(weapon => {
   return [
     scene(`weapon-${weapon.id}-stolen`, [
       `{actor.name} distracts {target.name} with a stone tossed down the trail in {biome}, then slips behind the shelter and steals {target.possessive} ${name}. {target.name} returns in time to see {actor.name} escaping with it.`,
-      `In {biome}, {actor.name} throws a stone along the trail to draw {target.name} away, then sneaks behind the shelter and takes {target.possessive} ${name}. Returning, {target.name} spots {actor.name} running off with it.`,
+      `In {biome}, {actor.name} throws a stone along the trail to draw {target.name} away. {actor.name} sneaks behind the shelter and takes {target.possessive} ${name}. Returning, {target.name} spots {actor.name} running off with it.`,
       `A stone thrown down the trail by {actor.name} lures {target.name} from a shelter in {biome}. {actor.name} slips behind it and steals the ${name}; {target.name} comes back just in time to see who took it.`,
     ], [{ kind: 'transferItem', from: 'target', to: 'actor', definitionId: weapon.id, fact: 'theft' }], held, { weight: 1.2 }),
     scene(`weapon-${weapon.id}-disarmed`, [
