@@ -8,6 +8,7 @@
   },
   "scripts": {
     "demo:runs": "node scripts/demo-runs.mjs",
+    "audit:repetition": "node scripts/narrative-repetition-audit.mjs --scale 0.1 --out examples/narrative-repetition-audit/quick && node scripts/narrative-repetition-analyse.mjs --in examples/narrative-repetition-audit/quick && node scripts/narrative-repetition-check.mjs --in examples/narrative-repetition-audit/quick",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
