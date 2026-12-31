@@ -1,3 +1,4 @@
+import { grudgeWording } from '../../src/content/grudge-wording';
 import { describe, expect, it } from 'vitest';
 import { CastSchema, RunRecordSchema, RunInputSchema, validateCast, canonicalRunId, type Effect, type RunInput, type Trait } from '../../src/domain';
 import { clearPhaseMarkers } from '../../src/engine/mechanics';
@@ -200,7 +201,8 @@ describe('personality rules', () => {
     ] };
     const run = generateRun(input, narrativeAdapter);
     const death = run.events.find(e => e.facts.some(f => f.type === 'grudge'))!;
-    expect(death.text).toContain('a learns that c killed b and promises not to forget it.');
+    const reactions = grudgeWording.plain.map(line => line.replaceAll('{griever}', 'a').replaceAll('{killer}', 'c').replaceAll('{ally}', 'b'));
+    expect(reactions.some(line => death.text.endsWith(` ${line}`)), death.text).toBe(true);
     expect(run.events.flatMap(e => e.facts)).toContainEqual({ type: 'revenge', actorId: 'a', targetId: 'c', sourceEvent: death.sequence });
     expect(RunRecordSchema.safeParse(JSON.parse(JSON.stringify(run))).success).toBe(true);
     const grudge = death.facts.find(f => f.type === 'grudge')!; grudge.allyId = 'a';
