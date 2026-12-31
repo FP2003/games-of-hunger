@@ -7,3 +7,5 @@ test-results/
 *.local
 *.log
 .DS_Store
+examples/narrative-repetition-audit/captures.ndjson
+examples/narrative-repetition-audit/quick/
