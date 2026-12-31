@@ -20,6 +20,7 @@ import { siteAccidentScenes } from '../../src/content/death-sites';
 import { environmentalScenes } from '../../src/content/environment';
 import { travelScenes } from '../../src/content/travel';
 import { expandedTraitInterviews, expandedTraitScenes } from '../../src/content/trait-expansion';
+import { loveHateInterviews, loveHateScenes } from '../../src/content/love-hate';
 import { openingPartyScenes, partyTravelScenes } from '../../src/content/party-travel';
 import { shortTravelWording } from '../../src/content/short-travel';
 import { hotspotWording } from '../../src/content/hotspot-variety';
@@ -39,7 +40,7 @@ import { knockoutScenes } from '../../src/content/knockout';
 
 const independentlyAuthored = new Set([
   ...weaponFinaleScenes, ...weaponInjuryScenes, ...kneeFollowups, ...groupCooperation, ...supplyUseScenes, ...siteAccidentScenes, ...environmentalScenes,
-  ...travelScenes, ...expandedTraitScenes, ...partyTravelScenes, ...openingPartyScenes, ...quirkScenes,
+  ...travelScenes, ...expandedTraitScenes, ...loveHateScenes, ...partyTravelScenes, ...openingPartyScenes, ...quirkScenes,
   ...arenaGearScenes, ...intimidationScenes, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...contextualFinales, ...sabotageScenes, ...knockoutScenes,
 ].map(scene => scene.id));
 for (const id of ['rope', 'lantern', 'fire-starter', 'explosive', ...lootWeaponIds]) independentlyAuthored.add(`sponsor-gift-${id}`);
@@ -61,7 +62,7 @@ describe('authored scene variety', () => {
     const expandedScenes = defaultContentPack.events.filter(usesContextCatalogue);
     expect(Object.keys(additionalSceneContexts).filter(id => !retiredDefaultEventIds.has(id)).sort()).toEqual(expandedScenes.map(t => t.id).sort());
     const retiredInterviews = new Set(['interview-loyal-14', 'interview-loyal-15', 'interview-open-4', 'interview-reckless-10', 'interview-loyal-17', 'interview-sneaky-24', 'interview-dramatic-31', 'interview-cautious-38', 'interview-resourceful-45']);
-    expect([...Object.keys(additionalConfessionalWording).filter(id => !retiredInterviews.has(id)), ...eventInterviews.map(t => t.id), ...expandedTraitInterviews.map(t => t.id), ...quirkInterviews.map(t => t.id), ...relationshipInterviews.map(t => t.id), ...[...momentInterviews(defaultContentPack.events), ...sceneInterviews(defaultContentPack.events), ...exitInterviews(defaultContentPack.events)].map(t => t.id)].sort()).toEqual(defaultContentPack.confessionals.map(t => t.id).sort());
+    expect([...Object.keys(additionalConfessionalWording).filter(id => !retiredInterviews.has(id)), ...eventInterviews.map(t => t.id), ...expandedTraitInterviews.map(t => t.id), ...loveHateInterviews.map(t => t.id), ...quirkInterviews.map(t => t.id), ...relationshipInterviews.map(t => t.id), ...[...momentInterviews(defaultContentPack.events), ...sceneInterviews(defaultContentPack.events), ...exitInterviews(defaultContentPack.events)].map(t => t.id)].sort()).toEqual(defaultContentPack.confessionals.map(t => t.id).sort());
     for (const template of expandedScenes) {
       const authoredContexts = additionalSceneContexts[template.id];
       expect(authoredContexts, template.id).toHaveLength(8);

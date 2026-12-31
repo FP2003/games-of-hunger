@@ -10,8 +10,12 @@ const cast: RunInput['cast'] = { version: 1, title: 'Returning friends', relatio
 const input: RunInput = { cast, settings: { ...DEFAULT_SETTINGS, seed: 'past-season-normal-0' }, content: defaultContentPack, lore: { facts: [] } };
 const first = generateRun(input, narrativeAdapter);
 const history = applyCompletedRun({ version: 1, seasons: [] }, first);
-const second = generateRun({ ...input, settings: { ...input.settings, seed: 'past-season-normal-1' }, lore: selectLoreContext(history, cast, defaultContentPack) }, narrativeAdapter);
-const event = second.events.find(e => e.facts.some(f => f.type === 'lore'))!;
+// Nearly every returning season has a callback, but content changes can leave any single seed without one.
+const lore = selectLoreContext(history, cast, defaultContentPack);
+const seasons = [1, 2, 3, 4].map(n => generateRun({ ...input, settings: { ...input.settings, seed: `past-season-normal-${n}` }, lore }, narrativeAdapter));
+const hasCallback = (run: typeof first) => run.events.find(e => e.facts.some(f => f.type === 'lore'));
+const second = seasons.find(hasCallback) ?? seasons[0];
+const event = hasCallback(second)!;
 
 for (const width of [1280, 390]) test(`past-season callbacks remain visible in playback, reload and recap at ${width}px`, async ({ page }) => {
   expect(event).toBeDefined();

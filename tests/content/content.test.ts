@@ -20,7 +20,7 @@ describe('release content inventory and references', () => {
     expect(ContentPackSchema.safeParse(defaultContentPack).success).toBe(true);
     const inventory = contentInventory();
     expect(inventory.events).toBeGreaterThanOrEqual(120);
-    expect(inventory.categories).toEqual({ opening: 78, survival: 927, social: 98, conflict: 360, curse: 0, hazard: 35, finale: 109, announcement: 30 });
+    expect(inventory.categories).toEqual({ opening: 78, survival: 927, social: 106, conflict: 360, curse: 0, hazard: 35, finale: 109, announcement: 30 });
     expect(Object.values(inventory.biomes).every(n => n >= 8)).toBe(true);
     expect(inventory.confessionals).toBeGreaterThanOrEqual(40);
     expect(inventory.curses).toBe(0);
