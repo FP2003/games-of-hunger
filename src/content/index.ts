@@ -1,6 +1,9 @@
 import { groundInterviewTopics } from './interview-topics';
+import { inlineName } from '../domain/grammar';
 import { pastSeasonCallbacks } from './past-season-callbacks';
 import { momentInterviews } from './moment-interviews';
+import { sceneInterviews } from './scene-interviews';
+import { exitInterviews } from './exit-interviews';
 import { relationshipInterviews } from './relationship-interviews';
 import { ContentPackSchema, type BiomeId, type ContentPack, type EventTemplate, type Effect, type Condition, type ConfessionalTemplate, type Trait, type FactType } from '../domain';
 import { contextualEncounters, finalConfrontations, injuryEncounters, kneeFollowups, openingEscapes, survivalCloseCalls, woundMarkers } from './encounters';
@@ -56,11 +59,11 @@ export const items: ContentPack['items'] = [
   ...weaponItems,
   ...arenaGearItems,
   ...environmentalItems,
-  { id: 'ration', name: 'rations', description: 'A pack of food for one or two tributes.', tags: ['supplies'] },
+  { id: 'ration', name: 'rations', article: 'some', description: 'A pack of food for one or two tributes.', tags: ['supplies'] },
   { id: 'bandage', name: 'bandage', description: 'A single dressing that stops bleeding from one wound.', tags: ['supplies'] },
   { id: 'rope', name: 'rescue rope', description: 'A sturdy length of rope with a questionable knot diagram.', tags: ['supplies', 'tool'] },
   { id: 'lantern', name: 'lantern', description: 'A portable light for dark trails and shelters.', tags: ['tool'] },
-  { id: 'blanket', name: 'camp supply', description: 'A blanket for warmth, shade, or a windbreak.', tags: ['supplies'] },
+  { id: 'blanket', name: 'blanket', description: 'A blanket for warmth, shade, or a windbreak.', tags: ['supplies'] },
   { id: 'flask', name: 'water flask', description: 'Clean water and a lid that mostly works.', tags: ['supplies'] },
   { id: 'fire-starter', name: 'fire starter', description: 'Lights a small fire for warmth, light, or a smoke signal.', tags: ['tool'] },
 ];
@@ -73,7 +76,51 @@ const openingTexts = [
   ['opening-water', '{actor.name} secures {item} while louder contestants argue about strategy.', 'flask'],
   ['opening-reflection', '{actor.name} spots the {item} on the supply rack and pockets it before the crowd reaches the tools.', 'fire-starter'],
 ];
-const opening: EventTemplate[] = openingTexts.map(([id, text, definitionId]) => event(id, 'opening', text.replace('opening scramble', 'fight for the central supplies'), [{ kind: 'createItem', role: 'actor', definitionId }], { phases: ['opening'] }));
+const openingExtras: Record<string, string[]> = {
+  'opening-rations': [
+    '{actor.name} wriggles between two arguing contestants to the central food crates and comes away with {item}.',
+    'With the weapons rack drawing the crowd, {actor.name} quietly takes {item} from the supply pile.',
+    '{actor.name} ducks below the swinging elbows at the central supplies and emerges with {item}.',
+    'The food crates are almost ignored in the rush, and {actor.name} leaves with {item}.',
+    '{actor.name} snatches {item} from a split crate and keeps low until the worst of the crush has passed.',
+  ],
+  'opening-rope': [
+    '{actor.name} finds {item} coiled behind the central supplies and loops it over a shoulder before the shouting starts.',
+    'While others fight over blades, {actor.name} takes {item} and steps out of the crowd.',
+    '{actor.name} spots {item} beneath a fallen crate and drags it free without a word.',
+    'Weapons draw the eye, but {actor.name} goes for {item}, which is easier to carry and harder to fight over.',
+    '{actor.name} claims {item} from a hook at the edge of the central supplies and is gone before anyone notices.',
+  ],
+  'opening-light': [
+    '{actor.name} lifts {item} from a heap of spilled supplies and checks that it still works.',
+    'Amid the noise at the central supplies, {actor.name} reaches into a half-open crate and pulls out {item}.',
+    '{actor.name} grabs {item} from a shelf and tucks it close, thinking ahead to the dark.',
+    '{actor.name} slides {item} out from under a stack of crates as the crowd surges past.',
+    '{item} is rolling across the floor of the central supplies when {actor.name} scoops it up and runs.',
+  ],
+  'opening-warmth': [
+    '{actor.name} yanks {item} from a torn supply bag and stuffs it under one arm before the crowd closes in.',
+    'The nights will be cold, and {actor.name} knows it. {item} goes under {actor.possessive} arm before anyone else thinks of it.',
+    '{actor.name} dives past the weapons for {item} and gets out of reach of the scrum.',
+    'Folded neatly on a low shelf, {item} catches the eye of {actor.name}, who takes it and leaves the fighting to others.',
+    '{actor.name} pulls {item} from the pile of supplies and slings it over a shoulder.',
+  ],
+  'opening-water': [
+    '{actor.name} reaches under a toppled table for {item} while the crowd fights over the blades.',
+    '{actor.name} takes {item} from the edge of the central supplies and backs away before anyone notices.',
+    'Thirst is the last thing on anyone\'s mind, so {actor.name} walks off quietly with {item}.',
+    '{actor.name} clips {item} to a belt and is out of the scramble before the first shout.',
+    'While the others compare weapons, {actor.name} calmly pockets {item} and slips off.',
+  ],
+  'opening-reflection': [
+    '{actor.name} finds {item} lying loose among the tools and pockets it as the crowd rushes the weapons.',
+    'Everyone else wants a blade. {actor.name} wants {item}, and gets it.',
+    '{actor.name} slips a hand into a tool crate and comes out with {item}, unseen by the busy crowd.',
+    '{actor.name} spots {item} wedged between two crates and works it free quietly.',
+    '{actor.name} takes {item} from a rack near the edge of the central supplies and leaves the crowd behind.',
+  ],
+};
+const opening: EventTemplate[] = openingTexts.map(([id, text, definitionId]) => event(id, 'opening', [text.replace('opening scramble', 'fight for the central supplies'), ...(openingExtras[id] ?? [])], [{ kind: 'createItem', role: 'actor', definitionId }], { phases: ['opening'] }));
 // Shared exits keep the opening crowded without making every encounter lethal.
 const sharedExits: BiomeId[] = ['forest', 'swamp', 'mountains', 'desert', 'tundra'];
 sharedExits.forEach((biome, i) => opening.push(event(`opening-route-${i + 1}`, 'opening', shortTravelWording[`opening-route-${i + 1}`][0], [
@@ -122,7 +169,7 @@ const resupply = publicResupplyScenes(items);
 
 // Cross-region encounters explicitly move a tribute along a shared border first.
 const crossings = biomes.flatMap(destination => (['social', 'conflict'] as const).map(category => event(`crossing-${category}-${destination.id}`, category,
-  category === 'social' ? `{actor.name} crosses into ${destination.name} and meets {target.name}. They share a safe route and part on friendly terms.` : `{actor.name} crosses into ${destination.name} and waits behind a border supply marker. When {target.name} passes, {actor.name} steps out and stabs {target.object} in the side with a sharpened scrap. {target.name} staggers off the trail but dies from blood loss before reaching cover.`,
+  category === 'social' ? `{actor.name} crosses into ${inlineName(destination.name)} and meets {target.name}. They share a safe route and part on friendly terms.` : `{actor.name} crosses into ${inlineName(destination.name)} and waits behind a border supply marker. When {target.name} passes, {actor.name} steps out and stabs {target.object} in the side with a sharpened scrap. {target.name} staggers off the trail but dies from blood loss before reaching cover.`,
   [{ kind: 'move', role: 'actor', biome: destination.id }, ...(category === 'social' ? [relation('target', 'actor', 25, 0, 'assistance')] : [{ kind: 'eliminate' as const, role: 'target', credit: 'actor' }])],
   { scope: 'global', roles: pair, weight: 0.4, conditions: [{ kind: 'biome', role: 'target', biomes: [destination.id] }] }
 )));
@@ -288,7 +335,7 @@ const hazards: Record<BiomeId, [string, string]> = {
   forest: ['{actor.name} shelters beneath a dead tree as the forest wind rises. A rotten branch breaks overhead and strikes {actor.object}; the impact is fatal.', '{actor.name} cuts across a leaf-covered hollow in the forest. The ground gives way into an old hunting pit, and {actor.name} dies from the fall.'],
   swamp: ['A rotten swamp boardwalk breaks beneath {actor.name}, trapping a leg between submerged boards. Unable to pull free as the water rises, {actor.name} drowns.', '{actor.name} follows a reed channel into deep swamp mud. Each attempt to climb out sinks {actor.object} farther, until the water closes overhead. {actor.name} drowns.'],
   mountains: ['{actor.name} takes a narrow mountain ledge beneath an unstable scree slope. Falling stones knock {actor.object} off the path, and the fall is fatal.', '{actor.name} leaves the marked mountain pass to cross a snow-covered gully. The snow bridge collapses, dropping {actor.object} into the ravine. {actor.name} dies on impact.'],
-  desert: ['{actor.name} walks across the desert through the midday heat, searching for a water checkpoint. Disoriented, {actor.name} circles the same dune until collapsing. Heatstroke proves fatal before shelter is found.', '{actor.name} descends into a desert service tunnel for shade. Sand pours through the damaged roof and seals the entrance; trapped beneath the collapse, {actor.name} suffocates.'],
+  desert: ['{actor.name} walks out across the open desert, searching for a water checkpoint. Disoriented by thirst and exhaustion, {actor.name} circles the same dune until collapsing. Exposure proves fatal before shelter is found.', '{actor.name} descends into a desert service tunnel for shelter. Sand pours through the damaged roof and seals the entrance; trapped beneath the collapse, {actor.name} suffocates.'],
   tundra: ['{actor.name} loses the tundra trail in a whiteout and keeps walking instead of digging shelter. Exhaustion forces a stop in the open, and {actor.name} dies of exposure before the storm clears.', '{actor.name} crosses a frozen lake toward a tundra shelter. The ice breaks beneath {actor.object}; repeated attempts to grip the crumbling edge fail, and {actor.name} drowns.'],
   ruins: ['{actor.name} searches a cracked stairwell in the Center Podium. The landing tears away from the wall, sending {actor.object} into the basement. The fall is fatal.', '{actor.name} crawls into a ruined storeroom as smoke spills from a damaged generator. The swollen door jams shut behind {actor.object}, and {actor.name} dies from smoke inhalation before breaking it open.'],
 };
@@ -297,7 +344,7 @@ const hazard: EventTemplate[] = biomes.flatMap(b => hazards[b.id].map((text, i) 
 const finaleTexts = finalConfrontations.map(text => `At the last supply cache in {biome}, the finalists meet. ${text}`);
 const finale = finaleTexts.map((text, i) => event(`final-beacon-${i + 1}`, 'finale', text, [{ kind: 'eliminate', role: 'target', credit: 'actor' }], { phases: ['finale'], roles: pair, cooldown: 0 }));
 // Separated finalists travel back to the centre before they can confront one another.
-for (const from of biomes) for (const to of biomes) if (from.id !== to.id) finale.push(event(`final-converge-${from.id}-${to.id}`, 'finale', finalConfrontations.map(text => `{actor.name} advances from ${from.name} while {target.name} approaches from ${to.name}. As the arena closes, they meet at the central supply ground in the Center Podium. ${text}`), [
+for (const from of biomes) for (const to of biomes) if (from.id !== to.id) finale.push(event(`final-converge-${from.id}-${to.id}`, 'finale', finalConfrontations.map(text => `{actor.name} advances from ${inlineName(from.name)} while {target.name} approaches from ${inlineName(to.name)}. As the arena closes, they meet at the central supply ground in the Center Podium. ${text}`), [
   ...(from.id === 'ruins' ? [] : [{ kind: 'move' as const, role: 'actor', biome: 'ruins' as const }]),
   ...(to.id === 'ruins' ? [] : [{ kind: 'move' as const, role: 'target', biome: 'ruins' as const }]),
   { kind: 'eliminate', role: 'target', credit: 'actor' },
@@ -320,7 +367,7 @@ const reactions: [Trait, FactType[], string[]][] = [
   ['loyal', ['move'], ['I keep looking back for the people I promised to find.']],
   ['loyal', ['acquire'], ['Useful supplies are better when there is someone worth sharing with.']],
   ['loyal', ['theft'], ['Every missing item becomes a question about who I can trust.']],
-  ['loyal', ['curse'], ['I would prefer my equipment to keep its promises.']],
+  ['loyal', ['curse'], ['Equipment that keeps its promises would be a pleasant change.']],
   ['loyal', ['elimination'], ['You remember the people behind the scoreboard.']],
   ['loyal', ['assistance', 'alliance'], ['A promise is still a promise inside this place.']],
   ['loyal', ['betrayal', 'revenge'], ['I will remember how we got here.']],
@@ -338,8 +385,8 @@ const reactions: [Trait, FactType[], string[]][] = [
   ['dramatic', ['elimination'], ['Nobody can say this episode lacked tension.']],
   ['dramatic', ['assistance', 'alliance'], ['This partnership needs a name and absolutely no rehearsals.']],
   ['dramatic', ['betrayal', 'revenge'], ['The editors are going to love this. I may need a minute.']],
-  ['cautious', ['move'], ['I would like the next route to come with a safety inspection.']],
-  ['cautious', ['acquire'], ['I am checking the label before I celebrate.']],
+  ['cautious', ['move'], ['The next route could do with a safety inspection.']],
+  ['cautious', ['acquire'], ['Label first, celebration afterwards.']],
   ['cautious', ['theft'], ['This is why I count everything twice.']],
   ['cautious', ['curse'], ['The warning signs were unusually literal this time.']],
   ['cautious', ['elimination'], ['The margins are getting smaller.']],
@@ -347,7 +394,7 @@ const reactions: [Trait, FactType[], string[]][] = [
   ['cautious', ['betrayal', 'revenge'], ['I will update my risk assessment.']],
   ['resourceful', ['move'], ['Different ground means a different set of options.']],
   ['resourceful', ['acquire'], ['Everything has a use. Sometimes it takes a while to admit what it is.']],
-  ['resourceful', ['theft'], ['I am revising the storage system immediately.']],
+  ['resourceful', ['theft'], ['The storage system is being revised immediately.']],
   ['resourceful', ['curse'], ['There must be a practical way to make this less terrible.']],
   ['resourceful', ['elimination'], ['You work with what the arena leaves you.']],
   ['resourceful', ['assistance', 'alliance'], ['Two people can solve a problem one person keeps walking into.']],
@@ -356,11 +403,11 @@ const reactions: [Trait, FactType[], string[]][] = [
 const confessionals: ConfessionalTemplate[] = reactions.map(([trait, triggers, variants], i) => ({ id: `interview-${trait}-${i + 1}`, traits: [trait], tones: [...allTones], triggers, speaker: 'any', variants, cooldown: 10 }));
 [
   ['move', 'A new location. Same questionable management.'],
-  ['acquire', 'I am calling that a small victory.'],
+  ['acquire', 'Call that a small victory.'],
   ['theft', 'Trust seems to be a limited resource around here.'],
   ['curse', 'I have some questions about the equipment department.'],
   ['assistance', 'For a moment, this almost felt cooperative.'],
-  ['elimination', 'I would like to thank absolutely nobody responsible for the arena design.'],
+  ['elimination', 'My thanks go to absolutely nobody responsible for the arena design.'],
 ].forEach(([trigger, text], i) => confessionals.push({ id: `interview-open-${i + 1}`, traits: [], tones: [...allTones], triggers: [trigger as FactType], speaker: trigger === 'elimination' ? 'eliminated' : 'any', variants: [text], cooldown: 8 }));
 
 const baseContentPack: ContentPack = ContentPackSchema.parse({
@@ -384,7 +431,7 @@ const allyFinale = event('final-ally-qualification', 'finale', '{actor.name} and
   conditions: [{ kind: 'survivors', min: 2, max: 2 }, { kind: 'relationship', from: 'actor', to: 'target', minTrust: 40 }, { kind: 'relationship', from: 'target', to: 'actor', minTrust: 40 }],
 });
 const broadcastEvents = [...baseContentPack.events, ...distinctEncounters, ...unarmedEncounters, ...environmentalEncounters, ...sabotageScenes, ...knockoutScenes, ...contextualFinales, allyFinale].map(withTransferPacing);
-export const defaultContentPack: ContentPack = ContentPackSchema.parse({ ...baseContentPack, events: broadcastEvents, confessionals: [...groundInterviewTopics(baseContentPack.confessionals, broadcastEvents), ...momentInterviews(broadcastEvents)] });
+export const defaultContentPack: ContentPack = ContentPackSchema.parse({ ...baseContentPack, events: broadcastEvents, confessionals: [...groundInterviewTopics(baseContentPack.confessionals, broadcastEvents), ...momentInterviews(broadcastEvents), ...sceneInterviews(broadcastEvents), ...exitInterviews(broadcastEvents)] });
 
 /** Small integration/authoring pack. Production uses defaultContentPack. */
 export const starterContentPack: ContentPack = ContentPackSchema.parse({
