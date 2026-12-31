@@ -66,25 +66,28 @@ const seizedAttack: Record<string, string> = {
   crossbow: 'aims the seized crossbow and fires a bolt into {target.name}\'s chest',
   machete: 'strikes {target.name} in the neck with the seized machete',
   mace: 'strikes {target.name} in the head with the seized spiked mace',
+  whip: 'pulls the lash tight around {target.name}\'s neck',
 };
 
 export function killAndLootWording(id: string): string[] {
   const name = weaponNames[id];
-  const setups = [
-    `{actor.name} pins {target.name}'s weapon arm against a barrier in {biome} and wrests away the ${name}.`,
-    `Beside a barrier in {biome}, {actor.name} trips {target.name} and pulls the ${name} from {target.possessive} grip.`,
-    `{target.name} raises the ${name} in {biome}, but {actor.name} catches the weapon arm against a barrier and tears it free.`,
-    `{actor.name} catches {target.name} turning beside a barrier in {biome} and wrenches away the ${name}.`,
-    `The ${name} catches against a barrier during a struggle in {biome}. {actor.name} forces {target.name}'s grip open and seizes it.`,
-    `{target.name} backs against a barrier in {biome}. {actor.name} traps the weapon arm there and prises away the ${name}.`,
-    `A close struggle in {biome} ends with {actor.name} forcing {target.name} against a barrier and taking the ${name}.`,
-    `{actor.name} traps {target.name}'s weapon arm at a barrier in {biome}. The struggle ends with the ${name} in {actor.name}'s hands.`,
-    `{target.name} loses the ${name} when {actor.name} pins the weapon arm against a barrier in {biome} and pulls it free.`,
-    `At a barrier in {biome}, {actor.name} closes on {target.name} and prises away the ${name} during the struggle.`,
-    `The struggle in {biome} drives {target.name} back against a barrier. {actor.name} catches the weapon arm there and seizes the ${name}.`,
-    `{actor.name} presses {target.name}'s weapon arm into a barrier in {biome}, forcing the ${name} out of {target.possessive} grip.`,
-    `A barrier stops {target.name}'s retreat in {biome}. {actor.name} pins the weapon arm and wrests away the ${name}.`,
+  // The weapon has just been named, so the attack refers back to it.
+  const attack = (seizedAttack[id] ?? additionalWeapons.find(weapon => weapon.id === id)!.fatalAction)
+    .replace(/ with spiked brass knuckles$/, ' with the spikes').replace(/^throws a knife/, 'throws one of the knives')
+    .replace(/\b(with|thrusts|from) an? (?!stone)[a-z -]+?(?= into|$)/, '$1 it');
+  return [
+    `{actor.name} pins {target.name}'s arm against a tree stump in {biome} and takes the ${name}. {actor.name} ${attack}. {target.name} dies, and {actor.name} keeps the weapon.`,
+    `{actor.name} trips {target.name} in {biome} and pulls the ${name} away. {actor.name} ${attack}. The wound is fatal. {actor.name} walks off armed.`,
+    `{target.name} raises the ${name} in {biome}, but {actor.name} catches the arm and twists. {actor.name} ${attack}, killing {target.object}, and keeps the weapon.`,
+    `{target.name} turns too slowly in {biome}. {actor.name} grabs the ${name} and ${attack}. {target.name} is dead, and the weapon has a new owner.`,
+    `Both of them have a hand on the ${name} in {biome}. {actor.name} pulls harder. {actor.name} ${attack}. {target.name} dies, and {actor.name} leaves armed.`,
+    `{target.name} backs into a corner in {biome} and loses the ${name} to {actor.name}. {actor.name} ${attack}. {target.name} does not survive. {actor.name} keeps the weapon.`,
+    `{actor.name} wrestles the ${name} from {target.name} in {biome}. {actor.name} ${attack}. It kills {target.object}. {actor.name} takes the weapon along.`,
+    `A kick to the wrist in {biome} costs {target.name} the ${name}. {actor.name} picks it up and ${attack}. {target.name} dies there, and {actor.name} stays armed.`,
+    `{target.name} loses grip of the ${name} in a scuffle in {biome}. {actor.name} ${attack}. {target.name} is killed. {actor.name} carries the weapon away.`,
+    `{actor.name} rushes {target.name} in {biome} before the ${name} can be used, and seizes it. {actor.name} ${attack}. {target.name} dies. {actor.name} holds on to the weapon.`,
+    `{target.name} threatens {actor.name} with the ${name} in {biome} and comes too close. {actor.name} takes it and ${attack}. {target.name} dies, and {actor.name} goes on armed.`,
+    `{actor.name} knocks {target.name} down in {biome}, and the ${name} slips free. {actor.name} ${attack}. {target.name} dies on the ground. {actor.name} keeps the weapon.`,
+    `{actor.name} bends back {target.name}'s fingers in {biome} until the ${name} comes loose. {actor.name} ${attack}. The attack is fatal, and the weapon goes with {actor.name}.`,
   ];
-  const attack = seizedAttack[id] ?? additionalWeapons.find(weapon => weapon.id === id)!.fatalAction;
-  return setups.map(setup => `${setup} {actor.name} ${attack}. {target.name} dies from the attack; {actor.name} leaves with the ${name}.`);
 }
