@@ -186,7 +186,7 @@ export const actionWording: Record<string, Ten> = {
     '{actor.name} wrenches an iron bar out of the tool rack and turns on {target.name}. {target.name} dies at the rack, struck once across the head. {actor.name} shoves the bar back among the tools and moves clear of the body with {item}.',
   ],
   'opening-bloodbath-3': [
-    '{actor.name} sends {target.name} sprawling across the wet ground by the water tank, then braces a shoulder against the heavy tank and drives it off its stand. The crushing weight is fatal, and {actor.name} takes {item}.',
+    '{actor.name} sends {target.name} sprawling across the wet ground by the water tank. {actor.name} braces a shoulder against the tank and drives it off its stand. The crushing weight is fatal, and {actor.name} takes {item}.',
     'The water cache leaves {target.name} beside a heavy tank when {actor.name} kicks {target.possessive} legs out from under {target.object}. {actor.name} topples the tank onto {target.name}, killing {target.name}, then claims {item}.',
     '{target.name} falls at the water cache after {actor.name} catches the approaching tribute’s feet. {actor.name} pushes the tank off its stand. The crushing injuries are fatal; {actor.name} leaves with {item}.',
     'At the central water supplies, {actor.name} trips {target.name} beneath the tank’s stand. A shove brings the heavy tank down with fatal force. {actor.name} collects {item}.',

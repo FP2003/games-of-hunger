@@ -166,7 +166,7 @@ const borderAttacks: Record<BiomeId, readonly string[]> = {
     'drives {target.name} onto a crumbling scree lip, which collapses into a fatal slide',
     'tears a loose railing from its socket as {target.name} leans on it; the fall is fatal',
     'rolls a slab over the mouth of a shallow recess, fatally crushing {target.name} beneath its edge',
-    'trips {target.name} on a stone stair and strikes with a loose step fragment; the head wound kills {target.object}',
+    'trips {target.name} on a stone stair. One blow from a loose piece of step kills {target.object}',
   ],
   desert: [
     'shoves {target.name} through the rotten cover of an old well; the fall kills {target.object}',
@@ -177,7 +177,7 @@ const borderAttacks: Record<BiomeId, readonly string[]> = {
     'pulls a brace from a sand-buried canopy, fatally crushing {target.name} beneath the frame',
     'drops a heavy road marker onto {target.name} from a low wall; the head injury is fatal',
     'knocks {target.name} into an empty cistern and dislodges the ladder; the second fall kills {target.object}',
-    'tears a sharp strip from a rusted fence and strikes {target.name} in the neck; the wound is fatal',
+    'tears a sharp strip from a rusted fence. A cut to {target.name}\'s neck is fatal',
   ],
   tundra: [
     'stamps through a weakened ice edge beneath {target.name}; dragged below the shelf, {target.name} drowns',

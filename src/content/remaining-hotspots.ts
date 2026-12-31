@@ -17,7 +17,7 @@ for (const site of ['thigh', 'shoulder', 'side']) {
   remainingHotspotWording[`wound-${site}-bandage`] = [
     `{actor.name} wedges into an inspection alcove in {biome}, using its narrow walls to stay upright while pressing folded cloth against the earlier ${site} wound. The bleeding has stopped by the time {actor.name} can stand without the wall.`,
     selfTreatmentAtBench[site],
-    `{actor.name} shelters beneath an overturned panel in {biome}. With the entrance in view, {actor.name} holds a cloth pad firmly over the earlier ${site} wound until the bleeding stops, leaving the panel only after checking the pad.`,
+    `{actor.name} shelters beneath an overturned panel in {biome}. With the entrance in view, {actor.name} holds a cloth pad firmly over the earlier ${site} wound until the bleeding stops. Then it is safe to leave.`,
     `At a polished marker plate in {biome}, {actor.name} uses the reflection to inspect the earlier ${site} wound. A poorly placed cloth binding is adjusted; the renewed pressure finally stops the bleeding.`,
     `{actor.name} finds a broad, level step in {biome} and lies still to deal with the bleeding ${site}. The first cloth fold slips, so {actor.name} starts again and holds it in place until blood no longer seeps through.`,
     `Beneath a fixed camera in {biome}, {actor.name} ignores the lens and concentrates on the earlier ${site} injury. A sleeve becomes a pressure pad; after a long, uncomfortable wait, the wound has stopped bleeding.`,
@@ -101,7 +101,7 @@ Object.assign(remainingHotspotWording, {
     'While {target.name} shakes the last crumbs from an empty wrapper, {actor.name} puts a spare pack of {item} on the bench for their ally.',
     'At a bare supply rack in {biome}, {actor.name} finds {target.name} looking for something to eat. {actor.name} shares a spare pack of {item} with their ally.',
     '{target.name} admits to their ally {actor.name} that there is no food left for the next watch. {actor.name} hands over a spare pack of {item}.',
-    'At a trail fork in {biome}, {actor.name} learns that their ally {target.name} has no food for the walk ahead and gives {target.object} a spare pack of {item}.',
+    'At a trail fork in {biome}, {actor.name} learns that their ally {target.name} has no food. {actor.name} gives {target.object} a spare pack of {item}.',
     '{target.name} returns to the shelter with an empty food bag. {actor.name} saves one pack for later and leaves the spare {item} for their ally.',
     'Beside a camera post in {biome}, {target.name} asks their ally if there is any food to spare. {actor.name} hands over a pack of {item} and keeps another in reserve.',
   ],
