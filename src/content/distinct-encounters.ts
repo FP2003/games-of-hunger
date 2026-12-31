@@ -113,7 +113,7 @@ export const distinctEncounters: EventTemplate[] = [
     at('forest', 'mountains', 'ruins'), { kind: 'relationship', from: 'witness', to: 'target', minTrust: 15 },
   ], [{ kind: 'move', role: 'witness', biome: 'adjacent', avoidDanger: true }], { roles: [...pair, { id: 'witness' }], phases: ['day'] }),
   encounter('night-rope-contest', 'unarmed', [
-    '{actor.name} catches {target.name} packing a rescue rope at a campsite in {biome}. A fight breaks out over the pack. {target.name} dies from injuries sustained in the struggle, and {actor.name} takes the rope.',
+    '{actor.name} catches {target.name} packing a rescue rope at a campsite in {biome}. A fight breaks out over the pack. {target.name} dies of injuries taken in the struggle, and {actor.name} takes the rope.',
     'Before dawn in {biome}, {target.name} is coiling the rescue rope when {actor.name} tries to take it. The fight leaves {target.name} fatally injured. {actor.name} leaves with the rope.',
   ], [kill, loot('rope')], {
     phases: ['night'], conditions: [holds('target', 'rope'), { kind: 'item', role: 'actor', definitionId: 'rope', exists: false }],
