@@ -1,0 +1,59 @@
+[
+  {
+    "id": "default",
+    "games": 600
+  },
+  {
+    "id": "low-danger",
+    "games": 250,
+    "danger": "low"
+  },
+  {
+    "id": "high-danger",
+    "games": 250,
+    "danger": "high"
+  },
+  {
+    "id": "dramatic",
+    "games": 250,
+    "tone": "dramatic"
+  },
+  {
+    "id": "absurd",
+    "games": 250,
+    "tone": "absurd"
+  },
+  {
+    "id": "traits",
+    "games": 400,
+    "traits": true
+  },
+  {
+    "id": "traits-strong",
+    "games": 200,
+    "traits": true,
+    "personality": "strong"
+  },
+  {
+    "id": "personality-off",
+    "games": 150,
+    "traits": true,
+    "personality": "off"
+  },
+  {
+    "id": "small-cast",
+    "games": 200,
+    "size": 8
+  },
+  {
+    "id": "large-cast",
+    "games": 250,
+    "size": 48
+  },
+  {
+    "id": "campaign",
+    "games": 400,
+    "campaign": 10,
+    "traits": true
+  }
+]
