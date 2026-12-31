@@ -86,7 +86,7 @@ Object.assign(remainingHotspotWording, {
   'stolen-cache': [
     'At a narrow turnstile in {biome}, {actor.name} lifts {item} from {target.name} while the frame obstructs the view. {target.name} catches the movement too late and recognizes the thief.',
     '{actor.name} asks {target.name} to read a faded sign in {biome}, then takes {item} from the resting place beside it. The scrape of the departing item makes {target.name} turn and see who took it.',
-    'In {biome}, {actor.name} reaches beneath a sorting table as {target.name} leans over the top. {item} disappears into {actor.possessive} hands, and {target.name} spots the theft through the gap below.',
+    'In {biome}, {actor.name} reaches beneath a sorting table as {target.name} leans over the top. {actor.name} palms {item} out of sight, and {target.name} spots the theft through the gap below.',
     '{actor.name} holds a hanging panel aside for {target.name} in {biome}, using the blocked view to snatch {item}. The panel swings back before the thief is clear, revealing the missing possession.',
     'While {target.name} untangles clothing from a rail in {biome}, {actor.name} takes {item} from within reach. {target.name} frees the snag just in time to identify the departing thief.',
     'While {target.name} pushes open a stuck gate in {biome}, {actor.name} grabs {item} off the bench. {target.name} turns and sees who took it.',
@@ -136,7 +136,7 @@ Object.assign(remainingHotspotWording, {
     'A broad camera housing in {biome} blocks the glare on one side of a resting spot. {actor.name} gestures {target.name} into the darker half and keeps the open approach in view.',
     '{actor.name} finds a raised slab in {biome} where two people can stay off the damp ground. {target.name} is invited up, and together they brush the sharp grit from the surface.',
     'In {biome}, {actor.name} holds a noisy loose screen steady while {target.name} settles behind it. Once both are inside, they wedge its edge under the frame and rest in the quiet.',
-    '{actor.name} points {target.name} toward the protected side of a low wall in {biome}. They clear separate places along it, keeping a gap between them as an exit.',
+    '{actor.name} points {target.name} toward the protected side of a stone wall in {biome}. They clear separate places along it, keeping a gap between them as an exit.',
   ],
   'quiet-apology': [
     '{actor.name} waits beside a route post in {biome} to apologize to {target.name}. Naming the earlier hostility without offering excuses eases some of the anger, though {target.name} keeps a careful distance.',
@@ -160,7 +160,7 @@ for (const count of [2, 3, 4]) {
   remainingHotspotWording[`night-watch-${count}`] = [
     `${names} settle beside a narrow inspection lane in {biome}. {actor.name} watches through a gap in the frame while ${resting}, then wakes {target.name} to take the same position.`,
     `An empty reel in {biome} gives ${names} a place to rest behind cover. {actor.name} sits above its rim for the first watch and taps {target.name}'s sleeve when it is time to swap.`,
-    `${names} choose a low wall in {biome} with a clear approach. {actor.name} keeps the first watch standing behind it, then quietly exchanges places with {target.name}.`,
+    `${names} choose a section of wall in {biome} with a clear approach. {actor.name} keeps the first watch standing behind it, then quietly exchanges places with {target.name}.`,
     `At a fixed camera post in {biome}, ${names} arrange their resting spots outside its glare. {actor.name} watches the lit passage until {target.name} is woken to take over.`,
     `${names} use a dusty panel in {biome} to mark which approaches need watching. {actor.name} takes the first turn and wakes {target.name} with a soft knock for the next.`,
     `A torn screen in {biome} lets ${names} observe the lane without sitting in it. {actor.name} holds the first position by the tear, then nudges {target.name} awake to relieve the watch.`,

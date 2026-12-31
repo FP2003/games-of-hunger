@@ -32,7 +32,7 @@ phraseHotspotWording['wound-side-fatal'] = [
   '{actor.name} swings a loose inspection grille into {target.name} at waist height in {biome}. Its sharp corner tears the side, and {target.name} dies while trying to brace the wound against the grille.',
   'Beside an empty trough in {biome}, {actor.name} pulls {target.name} sideways onto a pointed support fitting. The deep side wound keeps bleeding until {target.name} dies against the stand.',
   '{actor.name} catches {target.name} squeezing around an equipment frame in {biome} and drives a metal shard into the side. {target.name} reaches the far opening but dies there from the wound.',
-  'During a struggle at a low wall in {biome}, {actor.name} forces {target.name}\'s side against an exposed reinforcement end. The torn wound bleeds fatally after {target.name} drops away from the wall.',
+  'During a struggle at a broken parapet in {biome}, {actor.name} forces {target.name}\'s side against an exposed reinforcement end. The torn wound bleeds fatally after {target.name} drops away from the wall.',
   '{actor.name} pulls a hanging panel aside to strike {target.name} in the side with a sharp hinge fragment in {biome}. {target.name} sinks beneath the panel, unable to stop the bleeding before death.',
   'At a sorting chute in {biome}, {actor.name} pushes {target.name} against its broken side flange. The flange opens a deep side wound, killing {target.object} before there is room to get clear.',
   '{actor.name} jams a pointed brace through the gap beside {target.name} at an access gate in {biome}, piercing the side. {target.name} backs away from the gate but bleeds to death along its outer rail.',

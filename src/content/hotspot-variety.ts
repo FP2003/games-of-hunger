@@ -1,4 +1,5 @@
 import type { BiomeId, EventTemplate } from '../domain';
+import { inlineName } from '../domain/grammar';
 import { remainingHotspotWording } from './remaining-hotspots';
 import { phraseHotspotWording } from './phrase-hotspots';
 import { situationWording } from './situation-contexts';
@@ -17,6 +18,10 @@ export const hotspotWording: Record<string, readonly string[]> = {
     '{actor.name} checks a narrow gap between two trail markers. Three fresh warning scratches face inward, hidden from the main approach.',
     'An arrow beside the trail has been crossed out. {actor.name} examines the damaged sign and finds three warning scratches beneath the old direction.',
     '{actor.name} kneels to work a pebble out of a boot. On the exposed edge of a nearby paving stone are three fresh warning scratches.',
+    'Three fresh warning scratches have been cut into a rusted signpost in {biome}. {actor.name} notices them while looking for the next marker.',
+    '{actor.name} pushes aside a hanging vine in {biome} and finds three warning scratches gouged into the trunk behind it.',
+    'Someone has scored three warning scratches into the lid of a spent supply box. {actor.name} notices them while stepping around it in {biome}.',
+    'A scuffed boundary line catches the eye of {actor.name} in {biome}. Beside it, three fresh warning scratches have been cut into the wall.',
   ],
   'night-noise-on-watch': [
     '{actor.name} counts the intervals between distant camera motors in {biome}, using their predictable hum to separate machinery from footsteps. For a while, only the machinery answers.',
@@ -199,7 +204,7 @@ const borderAttacks: Record<BiomeId, readonly string[]> = {
 };
 const regionNames: Record<BiomeId, string> = { forest: 'The Forest', swamp: 'The Swamp', mountains: 'The Mountains', desert: 'The Desert', tundra: 'The Tundra', ruins: 'The Center Podium' };
 for (const region of Object.keys(borderAttacks) as BiomeId[]) {
-  hotspotWording[`crossing-conflict-${region}`] = borderAttacks[region].map(attack => `{actor.name} crosses the boundary into ${regionNames[region]} and ${attack}.`);
+  hotspotWording[`crossing-conflict-${region}`] = borderAttacks[region].map(attack => `{actor.name} crosses the boundary into ${inlineName(regionNames[region])} and ${attack}.`);
 }
 
 Object.assign(hotspotWording, phraseHotspotWording);
