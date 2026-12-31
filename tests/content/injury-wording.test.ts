@@ -44,8 +44,8 @@ describe('injury-aware narration', () => {
 
   it('rewrites weapon and obstacle families through patterns without changing the outcome', () => {
     const rewritten = [
-      '{target.name} tries to climb a steep bank in {biome} to avoid a fight, but {actor.name} strikes {target.name} in the head with the wooden club before the crest is reached; the wooden club attack is fatal.',
-      '{target.name} stumbles while trying to vault a broken wall in {biome} and drops the hunting knife; {actor.name} scoops it up and drives the seized hunting knife into {target.name}\'s chest before {target.name} can rise, killing {target.object} and keeping it.',
+      '{target.name} tries to climb a steep bank in {biome} to avoid a fight. {actor.name} strikes {target.name} in the head with the wooden club before {target.name} reaches the top. The wooden club attack is fatal.',
+      '{target.name} stumbles while trying to vault a broken wall in {biome} and drops the hunting knife. {actor.name} grabs it and stabs {target.object} in the chest. The wound kills {target.name}.',
     ];
     for (const original of rewritten) {
       expect(hosts(original).length, original).toBeGreaterThan(0);
