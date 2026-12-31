@@ -173,9 +173,13 @@ export function recordEvent(game: GameContext, round: PhaseRound, candidate: Can
     random: streams.wording, loreRandom: streams.loreWording, lore: input.lore,
     previousWording: game.lastEventWording[template.id], wordingUses: { ...game.wordingUses }, history: events,
     personalityEnabled: game.personality,
+    // Narration-only memory of earlier seasons. Scene selection never sees it.
+    priorWordingUses: input.narration?.wordings, priorConfessionals: input.narration?.confessionals,
   };
   const rendered = game.narrative.renderEvent({ ...narrativeInput, template: spokenTemplateFor(template, preferredMethod, preferredVariants) });
-  const selection = anchor && !anonymousAttack && usedSpeakers.length < MAX_CONFESSIONALS_PER_ROUND && streams.confessionals.next() < CONFESSIONAL_CHANCE
+  // Finale eliminations always get a chance to be answered. The roll is still drawn so the stream stays aligned.
+  const finaleElimination = phase.kind === 'finale' && result.facts.some(fact => fact.type === 'elimination');
+  const selection = anchor && !anonymousAttack && usedSpeakers.length < MAX_CONFESSIONALS_PER_ROUND && (streams.confessionals.next() < CONFESSIONAL_CHANCE || finaleElimination)
     ? game.narrative.selectConfessional({
       ...narrativeInput,
       random: streams.confessionals,

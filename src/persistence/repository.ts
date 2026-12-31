@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CastSchema, StoredCastSchema, EditorDraftSchema, HistoryEnvelopeSchema, WorkspaceBackupSchema, PlaybackSaveSchema, RepositoryError, RunRecordSchema, SeasonHistorySchema, canonicalStringify, type CastDefinition, type GameRepository, type HistoryEnvelope, type PlaybackSave, type PortraitAsset, type RunRecord, type SeasonHistory, type UnfinishedRun } from '../domain';
-import { applyCompletedRun, deriveLore } from '../lore';
+import { applyCompletedRun, buildNarrationMemory, deriveLore } from '../lore';
 
 export const STORE_NAMES = ['casts', 'runs', 'meta', 'portraits'] as const;
 export type StoreName = typeof STORE_NAMES[number];
@@ -57,6 +57,7 @@ function checkArchive({ history, runs }: HistoryEnvelope) {
     const run = runMap.get(season.runId)!;
     if (season.winnerId !== run.winnerId || season.castTitle !== run.input.cast.title ||
       canonicalStringify(season.lore) !== canonicalStringify(deriveLore(run)) ||
+      (season.narration !== undefined && canonicalStringify(season.narration) !== canonicalStringify(buildNarrationMemory([run]))) ||
       canonicalStringify(season.playerIds) !== canonicalStringify(run.input.cast.players.map(p => p.id))) {
       throw new RepositoryError('invalid', 'A history summary disagrees with its recorded story. Existing history has been preserved.');
     }
