@@ -1,4 +1,5 @@
 import type { NarrationMemory, RunRecord, SeasonHistory } from '../domain';
+import { authoredPhrases } from '../domain/item-names';
 
 /**
  * Earlier seasons remembered for wording choice. The plan suggested 3, but the 10-season audit
@@ -43,7 +44,9 @@ export function buildNarrationMemory(runs: readonly RunRecord[]): NarrationMemor
     const interviews = new Map(run.input.content.confessionals.map(template => [template.id, template]));
     for (const event of run.events) {
       const template = events.get(event.templateId);
-      const match = template && sourceWording(template.variants, template.variantSituations, event.text, false);
+      const source = (text: string) => template && sourceWording(template.variants, template.variantSituations, text, false);
+      // Repeated item names are varied in the narration, so fall back to the authored phrases.
+      const match = source(event.text) ?? source(authoredPhrases(event.text));
       if (match) {
         wordings[match.text] = (wordings[match.text] ?? 0) + 1;
         if (match.situation) wordings[`situation:${match.situation}`] = (wordings[`situation:${match.situation}`] ?? 0) + 1;

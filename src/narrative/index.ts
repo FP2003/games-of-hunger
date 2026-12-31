@@ -3,6 +3,7 @@ import { deathSiteCallback } from './site-memory';
 import { pastSeasonCallback } from './lore';
 import { grudgeReactions } from './grudge';
 import { injuryAware } from './injury';
+import { varyRepeatedPhrases } from '../domain/item-names';
 import { ambientWarning } from './ambient';
 import { weaponCoverWording } from '../content/weapon-cover';
 import { capitalizeFirst, precededByDeterminer, startsSentence, withArticle, type Article } from '../domain/grammar';
@@ -15,6 +16,8 @@ const podiumArrivals = [
   'Their paths cross at the Center Podium.',
   'The Center Podium is still open when they arrive.',
 ];
+
+const arrivalToken = '{podiumArrival} ';
 
 function podiumArrival({ history, sequence }: EventNarrativeInput): string {
   // Start at a different line as the first convergence shifts between games.
@@ -69,7 +72,9 @@ function itemLabel(input: EventNarrativeInput): { name: string; article?: Articl
   return { name: 'the item' };
 }
 /** Replace in one pass so braces in user names are never parsed as templates. */
-export function renderTemplate(text: string, input: EventNarrativeInput, speaker?: PlayerDefinition): string {
+export function renderTemplate(authored: string, input: EventNarrativeInput, speaker?: PlayerDefinition): string {
+  // Vary the authored wording before names go in, so a player's name is never rewritten.
+  const text = varyRepeatedPhrases(authored, input.history);
   const first = input.after.players.find(p => p.id === Object.values(input.bindings)[0]);
   return text.replace(/\{([^{}]+)\}/g, (_match, token: string, offset: number) => {
     const before = text.slice(0, offset);
@@ -78,7 +83,9 @@ export function renderTemplate(text: string, input: EventNarrativeInput, speaker
     if (cover) return weaponCover(first?.biome ?? 'ruins', Number(cover[1]), input.history);
     if (token === 'item') {
       // {item} is a bare noun phrase. Add an indefinite article unless the raw wording already supplies a determiner.
-      const { name, article } = itemLabel(input);
+      const label = itemLabel(input);
+      const name = varyRepeatedPhrases(label.name, input.history);
+      const article = name === label.name ? label.article : undefined;
       const phrase = precededByDeterminer(before) ? name : withArticle(name, article);
       return startsSentence(before) ? capitalizeFirst(phrase) : phrase;
     }
@@ -113,7 +120,9 @@ function confessionalFingerprint(text: string, input: ConfessionalInput): string
 
 export function renderEvent(input: EventNarrativeInput): { text: string; wording: string } {
   // In-run use dominates; earlier seasons (narration memory) only break ties between equally fresh wordings.
-  const seen = (text: string, situation?: string | null) => wordingUseCount(text, input.wordingUses, situation) * PRIOR_SEASON_WEIGHT_STEP + wordingUseCount(text, input.priorWordingUses, situation);
+  const count = (text: string, situation?: string | null) => wordingUseCount(text, input.wordingUses, situation) * PRIOR_SEASON_WEIGHT_STEP + wordingUseCount(text, input.priorWordingUses, situation);
+  // A convergence reuses an ordinary weapon attack behind an arrival line; count both as the same attack.
+  const seen = (text: string, situation?: string | null) => count(text, situation) + (!situation && text.startsWith(arrivalToken) ? count(text.slice(arrivalToken.length)) : 0);
   const uses = input.template.variants.map((text, index) => seen(text, input.template.variantSituations?.[index]));
   const leastUsed = Math.min(...uses);
   const leastUsedSituation = input.template.variants.filter((_, index) => uses[index] === leastUsed);
