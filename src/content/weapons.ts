@@ -3,6 +3,7 @@ import { trapWording, weaponWording, weaponWoundSites, woundedEscapeWording } fr
 import { additionalWeapons, expandedWeaponHits, killAndLootWording } from './weapon-expansion';
 import { expandedWeaponOutcomes } from './weapon-outcomes';
 import { woundSites } from './encounters';
+import { pickupWording } from './pickup-wording';
 
 const originalWeapons: { id: string; name: string; description: string; fatal: string[]; hit: (site: string) => string; miss: string }[] = [
   { id: 'bow', name: 'bow and arrows', description: 'A wooden hunting bow bundled with a quiver of arrows.',
@@ -56,7 +57,10 @@ function scene(id: string, variants: string | string[], effects: Effect[], condi
 export const weaponScenes: EventTemplate[] = weapons.flatMap(weapon => {
   const held: Condition[] = [{ kind: 'item', role: 'actor', definitionId: weapon.id }];
   if (heavyWeaponIds.has(weapon.id)) held.push({ ...shoulderWound, exists: false });
-  const equipment = weapon.id === 'bow' ? 'a bow and a quiver of arrows' : `a ${weapon.name}`;
+  const equipmentName = weapon.id === 'bow' ? 'bow and a quiver of arrows' : weapon.name;
+  const alias = ({ 'spiked-knuckles': 'spiked brass knuckles', 'throwing-knives': 'bundle of throwing knives' } as Record<string, string | undefined>)[weapon.id];
+  const opening = pickupWording('weapon-opening', equipmentName, undefined, alias);
+  const search = pickupWording('find', equipmentName, undefined, alias);
   const outcomes = 'miss' in weapon ? {
     fatal: [...weapon.fatal, ...weaponWording[weapon.id].fatal],
     missed: [weapon.miss, ...weaponWording[weapon.id].missed],
@@ -65,16 +69,8 @@ export const weaponScenes: EventTemplate[] = weapons.flatMap(weapon => {
     ? [weapon.hit(site), ...weaponWording[weapon.id].hit(site)]
     : expandedWeaponHits(weapon, site).slice(0, 3);
   return [
-    scene(`weapon-${weapon.id}-opening`, [
-      `{actor.name} reaches the Center Podium weapon rack and claims ${equipment}, then backs away from the scramble.`,
-      `At the Center Podium weapon rack, {actor.name} grabs ${equipment} before backing out of the scramble.`,
-      `{actor.name} takes ${equipment} from the Center Podium weapon rack and retreats from the scramble.`,
-    ], [{ kind: 'createItem', role: 'actor', definitionId: weapon.id }], [{ kind: 'biome', role: 'actor', biomes: ['ruins'] }], { category: 'opening', phases: ['opening'], roles: [{ id: 'actor' }] }),
-    scene(`weapon-${weapon.id}-find`, [
-      `{actor.name} opens an equipment case in {biome} and finds ${equipment}.`,
-      `Inside an equipment case in {biome}, {actor.name} discovers ${equipment} and takes it.`,
-      `{actor.name} searches an equipment case in {biome} and retrieves ${equipment}.`,
-    ], [{ kind: 'createItem', role: 'actor', definitionId: weapon.id }], [], { category: 'survival', roles: [{ id: 'actor' }], weight: 0.65 }),
+    scene(`weapon-${weapon.id}-opening`, opening.variants, [{ kind: 'createItem', role: 'actor', definitionId: weapon.id }], [{ kind: 'biome', role: 'actor', biomes: ['ruins'] }], { category: 'opening', phases: ['opening'], roles: [{ id: 'actor' }], variantSituations: opening.variantSituations }),
+    scene(`weapon-${weapon.id}-find`, search.variants, [{ kind: 'createItem', role: 'actor', definitionId: weapon.id }], [], { category: 'survival', roles: [{ id: 'actor' }], weight: 0.65, variantSituations: search.variantSituations }),
     scene(`weapon-${weapon.id}-fatal`, [...outcomes.fatal], [{ kind: 'eliminate', role: 'target', credit: 'actor' }], held, { weight: 0.8, phases: ['day', 'night', 'finale'] }),
     ...weaponWoundSites.map(site => scene(`weapon-${weapon.id}-${site}-survived`, hits(site).map((attack, i) => `${attack} ${woundedEscapeWording(site, i)}`), [hostility, { kind: 'setMarker', role: 'target', marker: `bleeding-${site}`, value: true }], [...held, ...unwounded], { weight: 0.45 })),
     scene(`weapon-${weapon.id}-missed`, [...outcomes.missed], [hostility], held, { weight: 1.1 }),

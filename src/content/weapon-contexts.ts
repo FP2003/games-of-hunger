@@ -1,18 +1,19 @@
 import { weaponNames } from './weapon-expansion';
 import { expandedWeaponOutcomes } from './weapon-outcomes';
+import { woundClause } from './weapon-clauses';
 
 /** Every situation preserves the held weapon, ownership outcome and wound site.
  * Scenery supplies cover and leverage; no extra equipment enters inventory. */
 export const weaponContextWording: Record<string, readonly string[]> = {};
-const profiles: Record<string, { hit: (site: string) => string; fatal: string; miss: string; seized: string }> = {
+const profiles: Record<string, { hit: (site: string, slot: number) => string; fatal: string; miss: string; seized: string }> = {
   bow: { hit: site => `fires an arrow into {target.name}'s ${site}`, fatal: `fires an arrow into {target.name}'s chest`, miss: 'releases an arrow toward {target.name}', seized: `pulls an arrow from the seized quiver and drives the point into {target.name}'s chest` },
   crossbow: { hit: site => `fires a crossbow bolt into {target.name}'s ${site}`, fatal: `fires a crossbow bolt into {target.name}'s chest`, miss: 'fires the crossbow toward {target.name}', seized: `turns the seized crossbow toward {target.name} and fires a bolt into {target.possessive} chest` },
   knife: { hit: site => `stabs {target.name} in the ${site} with the hunting knife`, fatal: `stabs {target.name} in the chest with the hunting knife`, miss: 'lunges toward {target.name} with the hunting knife', seized: 'drives the seized hunting knife into {target.name}\'s chest' },
   spear: { hit: site => `thrusts the spear into {target.name}'s ${site}`, fatal: `thrusts the spear into {target.name}'s chest`, miss: 'thrusts the spear toward {target.name}', seized: 'turns the seized spear and thrusts its point into {target.name}\'s chest' },
   axe: { hit: site => `cuts {target.name} across the ${site} with the hand axe`, fatal: 'strikes {target.name} in the head with the hand axe', miss: 'swings the hand axe toward {target.name}', seized: 'strikes {target.name} in the head with the seized hand axe' },
-  club: { hit: site => `strikes {target.name}'s ${site} with the wooden club, tearing the skin against a jagged edge`, fatal: 'strikes {target.name} in the head with the wooden club', miss: 'swings the wooden club toward {target.name}', seized: 'strikes {target.name} in the head with the seized wooden club' },
+  club: { hit: (site, slot) => `strikes {target.name}'s ${site} with the wooden club${woundClause('club', slot)}`, fatal: 'strikes {target.name} in the head with the wooden club', miss: 'swings the wooden club toward {target.name}', seized: 'strikes {target.name} in the head with the seized wooden club' },
   machete: { hit: site => `cuts {target.name} across the ${site} with the machete`, fatal: 'strikes {target.name} in the neck with the machete', miss: 'swings the machete toward {target.name}', seized: 'strikes {target.name} in the neck with the seized machete' },
-  mace: { hit: site => `strikes {target.name}'s ${site} with the spiked mace, opening a cut`, fatal: 'strikes {target.name} in the head with the spiked mace', miss: 'swings the spiked mace toward {target.name}', seized: 'strikes {target.name} in the head with the seized spiked mace' },
+  mace: { hit: (site, slot) => `strikes {target.name}'s ${site} with the spiked mace${woundClause('mace', slot)}`, fatal: 'strikes {target.name} in the head with the spiked mace', miss: 'swings the spiked mace toward {target.name}', seized: 'strikes {target.name} in the head with the seized spiked mace' },
 };
 
 // Wound sites have separate situations, so changing the wound does not replay
@@ -53,10 +54,13 @@ const injurySituations: Record<string, readonly ((hit: string) => string)[]> = {
   ],
 };
 
-for (const [id, p] of Object.entries(profiles)) {
+// One barrier per weapon, so the obstacle in a wording differs from weapon to weapon.
+const barriers = ['a crumbling wall', 'a waist-high wall', 'a broken wall', 'a half-fallen wall', 'a squat brick wall', 'a ruined wall', 'a patched wall', 'a stretch of old wall'];
+for (const [index, [id, p]] of Object.entries(profiles).entries()) {
   const weapon = weaponNames[id];
+  const barrier = (text: string) => text.replaceAll('a low wall', barriers[index % barriers.length]);
   for (const site of ['thigh', 'shoulder', 'side']) {
-    weaponContextWording[`weapon-${id}-${site}-survived`] = injurySituations[site].map(scene => scene(p.hit(site)));
+    weaponContextWording[`weapon-${id}-${site}-survived`] = injurySituations[site].map((scene, slot) => barrier(scene(p.hit(site, slot))));
   }
   if (!expandedWeaponOutcomes[id]) {
     weaponContextWording[`weapon-${id}-fatal`] = [
@@ -80,7 +84,7 @@ for (const [id, p] of Object.entries(profiles)) {
       `{actor.name} ${p.miss} as {target.name} reaches a sharp trail bend in {biome}; {target.name} takes the inside of the bend, keeping its earthen bank between body and ${weapon}, and escapes unhurt.`,
       `Loose rubble shifts under {actor.name} in {biome} as {actor.name} ${p.miss}; the broken footing spoils the ${weapon} attack, letting {target.name} retreat without being struck.`,
       `{target.name} sees {actor.name} preparing the ${weapon} in {biome} and refuses to approach; when {actor.name} ${p.miss}, {target.name} is already retreating beyond reach and gets away unharmed.`,
-    ];
+    ].map(barrier);
   }
   weaponContextWording[`weapon-${id}-disarmed`] = [
     `{target.name} lays the ${weapon} across a knee to retie a boot in {biome}; {actor.name} snatches it and backs away before {target.name} can stand, leaving the former owner alive and uninjured.`,
@@ -103,5 +107,5 @@ for (const [id, p] of Object.entries(profiles)) {
     `{actor.name} and {target.name} grapple on open ground in {biome} until the ${weapon} is knocked loose; {actor.name} reaches it first and ${p.seized}, inflicting a fatal wound and taking the weapon from the encounter.`,
     `{target.name} pushes the ${weapon} through a shelter's broken slats in {biome}; {actor.name} catches the wrist from outside, pulls the weapon free, and ${p.seized} through the opening, killing {target.name} and retaining it.`,
     `{actor.name} drags {target.name}'s outer sleeve across the weapon hand in {biome}, twists loose the ${weapon}, and ${p.seized}; {target.name} dies before clearing the tangled fabric, and {actor.name} leaves with the weapon.`,
-  ];
+  ].map(barrier);
 }
