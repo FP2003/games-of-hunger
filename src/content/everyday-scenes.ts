@@ -86,7 +86,7 @@ export const extraEverydayScenes = Object.fromEntries(Object.entries(scenery).ma
   { roles: ['actor', 'target', 'third'], variants: [
     `{actor.name} gathers loose material while {target.name} and {third.name} put together ${s.shelter}. All three rest behind it.`,
     `{actor.name}, {target.name}, and {third.name} build ${s.shelter} from nearby material and settle down together.`,
-    `With {actor.name} fetching material and {third.name} helping {target.name} arrange it, the three finish ${s.shelter} and take a break.`,
+    `{actor.name} fetches material while {third.name} helps {target.name} arrange it. The three finish ${s.shelter} and take a break.`,
   ] },
   { roles: ['actor', 'target', 'third', 'fourth'], variants: [
     `{actor.name} checks ${s.route} with {target.name}, while {third.name} and {fourth.name} watch behind. All four continue together.`,

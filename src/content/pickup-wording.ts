@@ -29,13 +29,13 @@ const gearOpenings: readonly Pickup[] = [
   item => `A latch gives under {actor.name}'s hands near the podium. Inside lies ${item}, and {actor.name} is gone before anyone looks up.`,
   item => `{actor.name} sprints the last few steps to the podium, grabs ${item} from a half-buried locker, and keeps running.`,
   item => `Under a collapsed awning near the Center Podium, {actor.name} uncovers ${item} and carries it clear of the fighting.`,
-  item => `{actor.name} kicks a dented crate aside, takes ${item} from the packing straw, and heads for the edge of the ruins.`,
+  item => `{actor.name} kicks a dented crate aside and takes ${item} from the packing straw.`,
   item => `Nobody is watching the far side of the podium. {actor.name} lifts a tarp, finds ${item}, and takes it.`,
   item => `{actor.name} ducks under a fallen banner in the first rush and comes up holding ${item}.`,
   item => `Pulling free of a snagged strap, {actor.name} finds it tied to ${item} and keeps it.`,
   item => `Shouldering past two tributes arguing over backpacks, {actor.name} reaches a supply locker, takes ${item}, and withdraws.`,
   item => `{actor.name} reaches the gantry above the Center Podium before anyone else and collects ${item} from a strapped-down crate.`,
-  item => `When the horn sounds, {actor.name} runs for a stack of crates on the left, tears one open, and comes away with ${item}.`,
+  item => `When the horn sounds, {actor.name} tears open the nearest crate and comes away with ${item}.`,
   item => `{actor.name} cracks a sealed hatch in the podium floor and lifts out ${item}.`,
 ];
 
