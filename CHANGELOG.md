@@ -2,6 +2,13 @@
 
 Release notes for Games of Hunger, newest first. Existing saved replays keep their recorded story and outcomes after every change below; start a new game to see new content and mechanics. Dated audit reports are indexed in [docs/archive](docs/archive/README.md).
 
+## Engine 1.42.0 / content 1.56.0
+
+- **Love and Hate.** Eight new scenes (praise, sharing rations, taking sides, avoiding, petty arguments, refusing help, and sudden turns from love to hate and back) with seven wordings each, plus seven sets of interviews. A sudden turn really flips the relationship. Before this, the trait had two scenes that appeared about once in every 20 games.
+- **Grudge reactions.** The line added when a Grudge player loses an ally now comes from 50 wordings instead of five. It depends on the situation: an adored ally, a trusted killer, a repeat killer, or a third loss. A line is not reused in a game while a fresh one is left in its pool.
+- **Readable sentences.** No authored sentence is longer than 25 words; 699 wordings broke that limit before, the longest at 50 words. Most were weapon scenes and supply crates. `tests/content/readability.test.ts` enforces the limit.
+- **Content conditions.** Relationship conditions accept an optional `maxGrudge`.
+
 ## Engine 1.41.0 / content 1.55.0
 
 - **Small-cast pacing.** Casts of five or fewer rarely lose anyone in the bloodbath. Casts of eight or fewer get a full first day and night before any finale, and lethal encounters are less likely in casts of two to seven. Two players now always reach Day 2; three- and four-player games usually last two to four days instead of ending on Day 1.

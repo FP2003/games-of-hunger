@@ -40,6 +40,10 @@ The narrator avoids repeating an event template's last-used raw wording when ano
 
 Text must only describe committed effects. A transfer can select any eligible held item, so a revenge scene must not claim it returned the exact original stolen object. Elimination scenes are non-graphic but explicit about the action and cause of death. Explain how an attacker succeeds (trip, shove, ambush, sabotage), what happens to the target, and why the outcome is fatal or survivable. Avoid administrative conclusions such as "is removed" or "wins the contest" as substitutes for action. User-supplied signature items remain ordinary objects; scenes using tracked supplies require an ownership condition.
 
+Keep sentences short and plain: no authored sentence may exceed 25 words, counting a placeholder as one word. Prefer two sentences over a semicolon. `tests/content/readability.test.ts` enforces this for events, interviews and grudge reactions.
+
+Relationship conditions accept `minTrust`, `maxTrust`, `minGrudge` and `maxGrudge`. Reactions to a lost ally live in `src/content/grudge-wording.ts`; add lines to the pool that matches the circumstance, using only `{ally}`, `{griever}` and `{killer}`. Love and Hate scenes and interviews live in `src/content/love-hate.ts`.
+
 ## Engine settings
 
 A content pack may carry an optional `engine` object that opts into pacing and selection behaviour. Every field is optional and defaults to off (`combatSelection` to `'weighted'`), so packs and saved replays without the field behave exactly as before. Unknown keys are rejected. The default pack enables all of them.
