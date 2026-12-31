@@ -212,5 +212,18 @@ Object.assign(hotspotWording, situationWording);
 
 export function withHotspotVariety(template: EventTemplate): EventTemplate {
   const variants = hotspotWording[template.id];
-  return variants ? { ...template, variants: [...variants] } : template;
+  if (!variants) return template;
+  const situations = sharedSituations(template.id, variants.length);
+  return { ...template, variants: [...variants], ...(situations && { variantSituations: situations }) };
+}
+
+/** Solo and group versions of one scene count as the same scene, so a game does not replay it for another party size. */
+function sharedSituations(id: string, count: number): string[] | undefined {
+  const label = (prefix: string, offset = 0) => Array.from({ length: count }, (_, index) => `${prefix}-${(index + offset) % count}`);
+  const roam = /^travel-roam-(?:[234]-)?([a-z]+)$/.exec(id);
+  if (roam) return label(`exit-${roam[1]}`);
+  // The solo survival scene lists the same exits, starting from the second.
+  const exit = /^([a-z]+)-life-2$/.exec(id);
+  if (exit) return label(`exit-${exit[1]}`, 1);
+  if (/^night-watch-[234]$/.test(id)) return label('night-watch');
 }
