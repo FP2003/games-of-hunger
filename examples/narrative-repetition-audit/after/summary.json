@@ -1,0 +1,222 @@
+{
+  "games": 3200,
+  "metrics": {
+    "capitalisedBiomeMidSentence": 0,
+    "bareItemAfterVerb": 0,
+    "gearCaseFormulaRepeatGamesPct": 0,
+    "sharpenedScrapRepeatGamesPct": 0,
+    "tripsApproachingTributeRepeatGamesPct": 0,
+    "blowToHeadKillsRepeatGamesPct": 0,
+    "weaponRackRepeatGamesPct": 0,
+    "waitsUntilLastRepeatGamesPct": 0,
+    "tearingSkinAgainstRepeatGamesPct": 0,
+    "splittingSkinRepeatGamesPct": 0,
+    "openingCutRepeatGamesPct": 0,
+    "lowWallInRepeatGamesPct": 0,
+    "restStopInRepeatGamesPct": 0,
+    "defaultSharedPhrasesPerGame": 6.82,
+    "defaultLocalEchoesPerGame": 2.12,
+    "defaultNearDupPairsPerGame": 0.29,
+    "largeCastLocalEchoesPerGame": 4.13,
+    "maxConfessionalLineGamesPct": 10.19,
+    "exitInterviewSceneSpecificPct": 91.26,
+    "exitInterviewDistinctLines": 190,
+    "finaleEliminationInterviewPct": 99.11,
+    "finaleFinalKillInterviewPct": 100,
+    "confessionalWorstOpenerSharePct": 8,
+    "confessionalExcessIWouldIAm": 0,
+    "announcerPlaysPerDistinctWordingMax": 38.3,
+    "closureNearDupPairs": 0,
+    "season10EventFamiliarityPct": 19.45,
+    "season10ConfessionalFamiliarityPct": 4.86,
+    "season10AnnouncerFamiliarityPct": 0,
+    "nightDaytimeWordsCount": 0,
+    "injuredAthleticPct": 0.02,
+    "top15GenericSceneGenericSharePct": 0.86
+  },
+  "totalEvents": 264530,
+  "totalConf": 63648,
+  "totalAnn": 13503,
+  "gapTotals": {
+    "hazardousEvents": 153,
+    "hazardousWithWeather": 134,
+    "openEvents": 250836,
+    "openWithWeather": 14275,
+    "nightEvents": 87240,
+    "dayEvents": 105352,
+    "injuredAthletic": 9,
+    "injuredEvents": 57057
+  },
+  "profiles": [
+    {
+      "p": "default",
+      "games": 600,
+      "phraseRepeats": 6.82,
+      "localEchoes": 2.118333333333333,
+      "nearDup": 0.29,
+      "cfPhraseRepeats": 0.1
+    },
+    {
+      "p": "low-danger",
+      "games": 250,
+      "phraseRepeats": 8.316,
+      "localEchoes": 2.592,
+      "nearDup": 0.4,
+      "cfPhraseRepeats": 0.104
+    },
+    {
+      "p": "high-danger",
+      "games": 250,
+      "phraseRepeats": 3.288,
+      "localEchoes": 1.12,
+      "nearDup": 0.1,
+      "cfPhraseRepeats": 0.032
+    },
+    {
+      "p": "dramatic",
+      "games": 250,
+      "phraseRepeats": 5.856,
+      "localEchoes": 1.692,
+      "nearDup": 0.276,
+      "cfPhraseRepeats": 0.096
+    },
+    {
+      "p": "absurd",
+      "games": 250,
+      "phraseRepeats": 6.532,
+      "localEchoes": 2.156,
+      "nearDup": 0.272,
+      "cfPhraseRepeats": 0.1
+    },
+    {
+      "p": "traits",
+      "games": 400,
+      "phraseRepeats": 6.0975,
+      "localEchoes": 2.075,
+      "nearDup": 0.26,
+      "cfPhraseRepeats": 0.1075
+    },
+    {
+      "p": "traits-strong",
+      "games": 200,
+      "phraseRepeats": 6.445,
+      "localEchoes": 2.165,
+      "nearDup": 0.335,
+      "cfPhraseRepeats": 0.065
+    },
+    {
+      "p": "personality-off",
+      "games": 150,
+      "phraseRepeats": 6.3933333333333335,
+      "localEchoes": 1.8666666666666667,
+      "nearDup": 0.26666666666666666,
+      "cfPhraseRepeats": 0.06666666666666667
+    },
+    {
+      "p": "small-cast",
+      "games": 200,
+      "phraseRepeats": 0.51,
+      "localEchoes": 0.4,
+      "nearDup": 0.035,
+      "cfPhraseRepeats": 0.035
+    },
+    {
+      "p": "large-cast",
+      "games": 250,
+      "phraseRepeats": 14.532,
+      "localEchoes": 4.132,
+      "nearDup": 0.564,
+      "cfPhraseRepeats": 0.104
+    },
+    {
+      "p": "campaign",
+      "games": 400,
+      "phraseRepeats": 6.0125,
+      "localEchoes": 1.9,
+      "nearDup": 0.2625,
+      "cfPhraseRepeats": 0.095
+    }
+  ],
+  "seasons": [
+    [
+      1,
+      40,
+      "0.0%",
+      "0.0%",
+      "0.0%",
+      "0.0"
+    ],
+    [
+      2,
+      40,
+      "1.0%",
+      "0.0%",
+      "0.0%",
+      "1.9"
+    ],
+    [
+      3,
+      40,
+      "2.3%",
+      "0.1%",
+      "0.0%",
+      "2.0"
+    ],
+    [
+      4,
+      40,
+      "3.6%",
+      "0.2%",
+      "0.0%",
+      "1.7"
+    ],
+    [
+      5,
+      40,
+      "6.7%",
+      "0.3%",
+      "0.0%",
+      "1.9"
+    ],
+    [
+      6,
+      40,
+      "9.4%",
+      "0.9%",
+      "0.0%",
+      "2.1"
+    ],
+    [
+      7,
+      40,
+      "13.3%",
+      "2.4%",
+      "0.0%",
+      "2.0"
+    ],
+    [
+      8,
+      40,
+      "15.0%",
+      "3.7%",
+      "0.0%",
+      "2.0"
+    ],
+    [
+      9,
+      40,
+      "17.0%",
+      "5.1%",
+      "0.0%",
+      "2.1"
+    ],
+    [
+      10,
+      40,
+      "19.4%",
+      "4.9%",
+      "0.0%",
+      "1.9"
+    ]
+  ]
+}

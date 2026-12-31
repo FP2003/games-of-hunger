@@ -1,0 +1,35 @@
+metric                                 baseline  current          target  status
+capitalisedBiomeMidSentence            158950    0 (raw 0)        <= 0    met   
+bareItemAfterVerb                      29940     0 (raw 0)        <= 0    met   
+nightDaytimeWordsCount                 116       0 (raw 0)        <= 0    met   
+gearCaseFormulaRepeatGamesPct          43.5      0                <= 5    met   
+sharpenedScrapRepeatGamesPct           9.6       0                <= 3    met   
+tripsApproachingTributeRepeatGamesPct  9         0                <= 3    met   
+blowToHeadKillsRepeatGamesPct          8.1       0                <= 3    met   
+weaponRackRepeatGamesPct               9.7       0                <= 3    met   
+waitsUntilLastRepeatGamesPct           11.4      0                <= 3    met   
+tearingSkinAgainstRepeatGamesPct       5.2       0                <= 3    met   
+splittingSkinRepeatGamesPct            4.6       0                <= 3    met   
+openingCutRepeatGamesPct               5.4       0                <= 3    met   
+lowWallInRepeatGamesPct                12.2      0                <= 3    met   
+restStopInRepeatGamesPct               9.8       0                <= 3    met   
+defaultSharedPhrasesPerGame            14.8      6.82             <= 7    met   
+defaultLocalEchoesPerGame              8         2.12             <= 3    met   
+defaultNearDupPairsPerGame             1.98      0.29             <= 0.5  met   
+largeCastLocalEchoesPerGame            23.88     4.13             <= 8    met   
+maxConfessionalLineGamesPct            49.6      10.19            <= 15   met   
+exitInterviewSceneSpecificPct          0         91.26            >= 50   met   
+exitInterviewDistinctLines             21        190              >= 80   met   
+finaleEliminationInterviewPct          15.4      99.11            >= 40   met   
+finaleFinalKillInterviewPct            13.8      100              >= 90   met   
+top15GenericSceneGenericSharePct       100       0.86             <= 40   met   
+confessionalWorstOpenerSharePct        13.6      8                <= 8    met   
+confessionalExcessIWouldIAm            3047      0 (raw 0)        <= 914  met   
+announcerPlaysPerDistinctWordingMax    249       38.3 (raw 38.3)  <= 40   met   
+closureNearDupPairs                    220       0 (raw 0)        <= 0    met   
+season10EventFamiliarityPct            38.8      19.45            <= 25   met   
+season10ConfessionalFamiliarityPct     56.8      4.86             <= 25   met   
+season10AnnouncerFamiliarityPct        41        0                <= 15   met   
+injuredAthleticPct                     3.4       0.02             <= 0.5  met   
+
+3200 games (baseline 3200); 32 met, 0 improved, 0 regressed.
