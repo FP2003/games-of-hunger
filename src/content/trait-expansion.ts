@@ -85,8 +85,8 @@ export const expandedTraitScenes: EventTemplate[] = [
     'A missed step in {biome} sends {item} through a broken grate. {actor.name} cannot reach it from above.',
     '{actor.name} trips in {biome}; {item} slides beneath a collapsed platform, too far inside to retrieve.',
     'In {biome}, {actor.name} loses balance and drops {item} down a steep bank with no safe way down.',
-    '{item} slips from {actor.name} in {biome} and lodges beneath a heavy slab that will not budge.',
-    '{actor.name} stumbles beside a narrow fissure in {biome}. {item} falls in, beyond an arm’s reach.',
+    '{actor.name} loses {item} in {biome} under a heavy slab that will not budge.',
+    '{actor.name} stumbles beside a narrow fissure in {biome} and loses {item} to it, beyond an arm’s reach.',
     'A loose foothold in {biome} sends {item} over a retaining wall. {actor.name} finds no safe route to retrieve it.',
   ], [{ kind: 'dropItem', role: 'actor' }], { conditions: [{ kind: 'item', role: 'actor' }] }),
   rememberSabotage(scene('gullible-shortcut', 'gullible', [
@@ -105,7 +105,7 @@ export const expandedTraitScenes: EventTemplate[] = [
 const interviewLines: Record<string, { trait: Trait; triggers: ConfessionalTemplate['triggers']; speaker: ConfessionalTemplate['speaker']; variants: string[] }> = {
   tracker: { trait: 'tracker', triggers: ['move', 'survival'], speaker: 'actor', variants: [
     'The ground usually tells me more than the signs do.', 'Fresh tracks are a plan. Old tracks are an argument with the mud.', 'I check the trail before I trust the direction.',
-    'Someone has been through here. Knowing when is the useful part.', 'A clear set of prints beats a confident guess.', 'Following a trail is easy. Choosing the right one takes a moment.', 'I would rather read the ground than rush past it.',
+    'Someone has been through here. Knowing when is the useful part.', 'A clear set of prints beats a confident guess.', 'Following a trail is easy. Choosing the right one takes a moment.', 'Reading the ground beats rushing past it.',
   ] },
   medic: { trait: 'medic', triggers: ['assistance'], speaker: 'actor', variants: [
     'Stopping the bleeding buys time. They still need to take care of that wound.', 'I can help with the injury. I cannot make the rest of this place sensible.', 'A steady hand was more useful than a speech.',
@@ -120,7 +120,7 @@ const interviewLines: Record<string, { trait: Trait; triggers: ConfessionalTempl
     'Apparently my indoor voice is still outdoors.', 'They know where I stand. Probably where I am standing, too.', 'I could whisper. I would need a very good reason.', 'I said what I said. Most of the region heard it.',
   ] },
   clumsy: { trait: 'clumsy', triggers: ['drop', 'chain'], speaker: 'actor', variants: [
-    'I saw the ground. I just failed to reach an agreement with it.', 'That step looked easier from the other side.', 'I would appreciate one path without a surprise under my foot.',
+    'I saw the ground. I just failed to reach an agreement with it.', 'That step looked easier from the other side.', 'One path without a surprise under my foot would be appreciated.',
     'I need to slow down before the scenery takes another turn at me.', 'My balance has chosen a terrible time to become unreliable.', 'I can explain the stumble. I would rather not demonstrate it again.', 'Next time I am checking where my feet are before the rest of me follows.',
   ] },
   gullible: { trait: 'gullible', triggers: ['betrayal'], speaker: 'target', variants: [
