@@ -64,6 +64,7 @@ Start with complete snapshots after each event: with at most 48 players and boun
 - Separate random streams for mechanical outcomes, event wording, and confessionals.
 - Stable ordering and tie-break rules apply wherever iteration could affect outcomes.
 - Identical cast, settings, seed, engine version, content snapshot, and lore snapshot produce identical canonical run records.
+- Optional `RunInput.narration` (cross-season narration memory) is part of that snapshot and of the run ID. It holds raw wording counts and interview lines from the last 9 completed seasons (`NARRATION_SEASONS`; the audit needed more than the planned 3), summarised per season in `SeasonEntry.narration` by `src/lore/narration.ts` (rendered text is matched back to its authored variant; older archives are rebuilt from their replays). The narrator uses it only to break wording ties (in-run use counts 1000x a prior use) and to prefer unheard interview lines; the engine passes it as `priorWordingUses` / `priorConfessionals` and scene and combat selection never read it. The app loads it for every new season whenever history exists, independent of lore carry-over, because it is presentation only. Runs without the field are unchanged.
 - Wall-clock timestamps and local save IDs live outside canonical simulation output.
 - Interface speed, autoplay, and reduced-motion settings never affect results.
 
